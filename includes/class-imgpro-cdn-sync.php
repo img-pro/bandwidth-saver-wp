@@ -625,7 +625,7 @@ class ImgPro_CDN_Sync {
      * Whether the App can add a new image this month
      *
      * img.pro's own answer, never worked out from the numbers beside it:
-     * more new images may be turned on in Billing and still take none, as
+     * the Uploads add-on may be turned on in Billing and still take none, as
      * after a payment that failed. Deleting an image gives nothing back in
      * the month.
      *

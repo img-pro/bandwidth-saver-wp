@@ -39,10 +39,10 @@ An App's plan says how many images it keeps and how many new ones it adds in a m
 | Plan | Keep | Add in a month | Price |
 |------|------|----------------|-------|
 | Start | 1,000 images | 1,000 | $10 a year |
-| Growth | 10,000 images | 10,000 | $10 a month |
-| Unlimited | As many as you like | 10,000 | $29 a month |
+| Growth | 10,000 images | 1,000 | $10 a month |
+| Unlimited | Unlimited images | 1,000 | $29 a month |
 
-On Growth and Unlimited, the App's Owner or an Admin can turn on **More new images** in Billing: $1 for each 1,000 past the month's 10,000, up to a spending limit they write. See [img.pro pricing](https://img.pro/product/pricing) for the current plans.
+On Growth and Unlimited, the App's Owner or an Admin can turn on **Uploads** in Billing. The first 1,000 a month are included, then it's $1 for each 1,000, up to a spending limit they write. See [img.pro pricing](https://img.pro/product/pricing) for the current plans.
 
 Each copied file is one image. WordPress saves every photo in several sizes, and a photo on a page usually uses 4 to 6 of them, so 1,000 images are about 200 photos. A file that is copied again (a regenerated thumbnail, or a copy deleted in the App) is a new image of the month again. Deleting an image makes room among the images the App keeps, and gives nothing back in the month.
 
