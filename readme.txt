@@ -4,7 +4,7 @@ Tags: image cdn, cdn, images, core web vitals, page speed
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,7 +44,7 @@ SVG, BMP, ICO, TIFF, animated PNGs and files over 20 MB stay on your server and 
 
 = Pricing =
 
-The plugin is free. Storage and delivery are provided by your img.pro App, and img.pro plans count stored images, not bandwidth. Your App's first 100 images need no card. For more, the App needs a plan:
+The plugin is free. Storage and delivery are provided by your img.pro App, and img.pro plans count stored images, not bandwidth. Your App's first 100 images are free. For more, the App needs a plan:
 
 * **Start**: up to 1,000 images per App, $10 a year.
 * **Growth**: up to 10,000 images per App, $10 a month.
@@ -85,7 +85,7 @@ This plugin is for images only. Video, audio and other files keep loading from y
 == Installation ==
 
 1. Install and activate the plugin.
-2. Sign in at [img.pro/apps](https://img.pro/apps) and create an App. Its first 100 images need no card.
+2. Sign in at [img.pro/apps](https://img.pro/apps) and create an App. Its first 100 images are free.
 3. In the App, open **API Keys** and choose **New key**. Keep **Read** and **Write** ticked. img.pro shows the key once, so copy it.
 4. In WordPress, go to **Settings > Bandwidth Saver**, paste the key and click **Connect**.
 
@@ -197,8 +197,11 @@ Service provider: img.pro. [Terms of Service](https://img.pro/terms), [Privacy P
 
 == Changelog ==
 
+= 2.0.2 =
+* Changed: The settings page and this page say that an App's first 100 images are free.
+
 = 2.0.1 =
-* Changed: img.pro has new plans. An App's first 100 images need no card. Start holds up to 1,000 images, Growth up to 10,000, and Unlimited has no image limit. An App at or over its limit keeps every image it has, and those keep loading from img.pro. New ones keep loading from their original address until the App has room.
+* Changed: img.pro has new plans. An App's first 100 images are free. Start holds up to 1,000 images, Growth up to 10,000, and Unlimited has no image limit. An App at or over its limit keeps every image it has, and those keep loading from img.pro. New ones keep loading from their original address until the App has room.
 * Changed: The settings page links to img.pro's plans instead of repeating their limits.
 * Fixed: The settings page names your App's plan when it is Start or Growth.
 * Fixed: The notice for a full App no longer suggests a plan img.pro does not sell any more.
@@ -258,6 +261,9 @@ Service provider: img.pro. [Terms of Service](https://img.pro/terms), [Privacy P
 * Improved: Unlimited bandwidth for paid tier
 
 == Upgrade Notice ==
+
+= 2.0.2 =
+Only words changed: the settings page says that your App's first 100 images are free.
 
 = 2.0.1 =
 img.pro has new plans. This version links to them, and names your App's plan correctly on the settings page.

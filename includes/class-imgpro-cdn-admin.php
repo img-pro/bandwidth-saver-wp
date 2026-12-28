@@ -581,7 +581,7 @@ class ImgPro_CDN_Admin {
                     <?php
                     printf(
                         /* translators: %s: Link to the img.pro dashboard. */
-                        esc_html__('Sign in at %s and create an App. Its first 100 images need no card.', 'bandwidth-saver'),
+                        esc_html__('Sign in at %s and create an App. Its first 100 images are free.', 'bandwidth-saver'),
                         '<a href="' . esc_url(ImgPro_CDN_Settings::DASHBOARD_URL) . '">img.pro</a>'
                     );
                     ?>
