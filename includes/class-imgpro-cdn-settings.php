@@ -52,7 +52,7 @@ class ImgPro_CDN_Settings {
     const PAUSE_AUTH = 'auth';
 
     /**
-     * Sync paused: the App is paused, or blocked, and the key is App-wide
+     * Sync paused: the App is paused or blocked, which stops its keys
      * (img.pro answers both with app_suspended)
      *
      * @since 2.0.0
@@ -85,7 +85,20 @@ class ImgPro_CDN_Settings {
     const DASHBOARD_URL = 'https://img.pro/apps';
 
     /**
-     * img.pro Billing, where the App's owner changes its plan
+     * img.pro's plans and their prices
+     *
+     * The plugin links to them and does not repeat their limits: a site keeps
+     * the version it installed, and the plans may change in the meantime.
+     * Only the connect form names one, what an App stores before it needs a
+     * plan.
+     *
+     * @since 2.0.1
+     * @var string
+     */
+    const PRICING_URL = 'https://img.pro/product/pricing';
+
+    /**
+     * img.pro Billing, where the App's Owner or an Admin changes its plan
      *
      * @since 2.0.0
      * @var string

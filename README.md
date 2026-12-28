@@ -1,6 +1,6 @@
 # Bandwidth Saver: Image CDN
 
-[![WordPress Plugin Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://wordpress.org/plugins/bandwidth-saver/)
+[![WordPress Plugin Version](https://img.shields.io/badge/version-2.0.1-blue.svg)](https://wordpress.org/plugins/bandwidth-saver/)
 [![Requires WordPress Version](https://img.shields.io/badge/wordpress-6.2%2B-blue.svg)](https://wordpress.org/download/)
 [![Requires PHP Version](https://img.shields.io/badge/php-7.4%2B-purple.svg)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-red.svg)](LICENSE)
@@ -26,8 +26,8 @@ Bandwidth Saver serves the images on your public pages from your own img.pro App
 ## Setup
 
 1. Install and activate the plugin.
-2. Create an App at [img.pro/apps](https://img.pro/apps). The Free plan stores 5,000 images.
-3. In the App, open **API Keys** and choose **New key**. Keep **Read** and **Write** ticked and, if it asks for **Data access**, keep **App storage only** (an App-wide key stops working while the App is paused).
+2. Create an App at [img.pro/apps](https://img.pro/apps). Its first 100 images need no card. More images need one of the [plans](https://img.pro/product/pricing).
+3. In the App, open **API Keys** and choose **New key**. Keep **Read** and **Write** ticked. A key stops working while its App is paused.
 4. Go to **Settings > Bandwidth Saver**, paste the key and click **Connect**.
 
 From then on, each file is copied the first time a page shows it. The settings page shows how many files are copied, queued, not copied yet and failed, and the App's image count.
