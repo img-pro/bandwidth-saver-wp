@@ -48,11 +48,13 @@ The plugin is free. Storage and delivery are provided by your img.pro App. Its p
 
 Your App's first 100 images are free. To keep more than 100, or to add more than 100 in a month, the App needs a plan:
 
-* **Start**: keep 1,000 images and add 1,000 a month, for $10 a year.
-* **Growth**: keep 10,000 images and add 10,000 a month, for $10 a month.
-* **Unlimited**: keep as many images as you like and add 10,000 a month, for $29 a month.
+* **Start**: 1,000 images, for $10 a year.
+* **Growth**: 10,000 images, for $10 a month.
+* **Unlimited**: unlimited images, for $29 a month.
 
-On Growth and Unlimited, the App's Owner or an Admin can turn on **More new images** in Billing: $1 for each 1,000 past the month's 10,000, up to a spending limit they write.
+Each adds up to 1,000 new images a month.
+
+On Growth and Unlimited, the App's Owner or an Admin can turn on **Uploads** in Billing. The first 1,000 a month are included, then it's $1 for each 1,000, up to a spending limit they write.
 
 See [img.pro pricing](https://img.pro/product/pricing) for the current plans.
 
@@ -126,7 +128,7 @@ Bandwidth Saver changes image URLs in post content, widgets, featured images and
 Copying pauses. Images that were already copied keep loading from img.pro, and new ones keep loading from their original address. The settings page says which limit it is:
 
 * **The images your App keeps.** The App's Owner or an Admin can upgrade it in Billing on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too. Copying starts again on its own once the App has room.
-* **The new images of the month.** Copying starts again on its own on the 1st. To copy sooner, the App's Owner or an Admin can go to Billing on img.pro. On Free and Start, they can upgrade the App. On Growth and Unlimited, they can turn on more new images, or raise the spending limit if those are on already. Deleting media does not help here.
+* **The new images of the month.** Copying starts again on its own on the 1st. To copy sooner, the App's Owner or an Admin can go to Billing on img.pro. On Free, they can upgrade the App. On Start, they can upgrade it and turn on the Uploads add-on. On Growth and Unlimited, they can turn on the Uploads add-on, or raise the spending limit if it is on already. Deleting media does not help here.
 
 After a change in Billing, click **Try again now** on the settings page to copy right away.
 
@@ -211,7 +213,7 @@ Service provider: img.pro. [Terms of Service](https://img.pro/terms), [Privacy P
 == Changelog ==
 
 = 2.0.3 =
-* Changed: img.pro's plans now say how many images an App keeps and how many new ones it adds in a month. Start keeps 1,000 and adds 1,000 a month, Growth keeps 10,000 and adds 10,000, and Unlimited keeps as many as you like and adds 10,000. An App's first 100 images are free.
+* Changed: img.pro's plans now say how many images an App keeps and how many new ones it adds in a month. Start keeps 1,000, Growth 10,000, and Unlimited as many as you like. Each adds up to 1,000 new ones a month. An App's first 100 images are free.
 * New: The settings page shows how many new images your App added this month, and warns you when few are left.
 * New: When the month's new images are used up, copying pauses and starts again on its own on the 1st. The settings page and the Media Library say so, and what you can do to copy sooner.
 * Fixed: At the month's limit, the settings page no longer reloads over and over.
