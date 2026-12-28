@@ -431,8 +431,8 @@ class ImgPro_CDN_Admin {
 
         // img.pro's own words where it has them: a block names no actor and
         // no reason, and a pause is something the App's owner or an admin did.
-        // An App-wide key gets the same answer for a paused App and a
-        // blocked one, so PAUSE_APP covers both.
+        // A key gets the same answer for a paused App and a blocked one, so
+        // PAUSE_APP covers both.
         if ($short) {
             $messages = [
                 ImgPro_CDN_Settings::PAUSE_AUTH     => __('img.pro did not accept Bandwidth Saver\'s API key, so no images are copied.', 'bandwidth-saver'),
@@ -444,7 +444,7 @@ class ImgPro_CDN_Admin {
             $messages = [
                 ImgPro_CDN_Settings::PAUSE_AUTH     => __('img.pro did not accept your API key, or the key cannot upload. Paste a key with Read and Write permission below.', 'bandwidth-saver'),
                 /* translators: %s: Label of the Try again now button. */
-                ImgPro_CDN_Settings::PAUSE_APP      => sprintf(__('Your img.pro App is paused or unavailable, and this key stops working while it is. Check the App\'s Overview on img.pro, and once the App is active again, click %s. A key with App storage only data access keeps working while the App is paused.', 'bandwidth-saver'), __('Try again now', 'bandwidth-saver')),
+                ImgPro_CDN_Settings::PAUSE_APP      => sprintf(__('Your img.pro App is paused or unavailable, and its API keys stop working while it is. Check the App\'s Overview on img.pro, and once the App is active again, click %s.', 'bandwidth-saver'), __('Try again now', 'bandwidth-saver')),
                 ImgPro_CDN_Settings::PAUSE_BLOCKED  => __('This App is unavailable right now. Write to support@img.pro.', 'bandwidth-saver'),
                 ImgPro_CDN_Settings::PAUSE_DELETING => __('This App\'s images are being deleted on img.pro, so it takes no new ones. Connect a key from another App below.', 'bandwidth-saver'),
             ];
@@ -569,7 +569,7 @@ class ImgPro_CDN_Admin {
      * @return void
      */
     private function render_connect_form($reconnect = false) {
-        $key_step = __('In the App, open API Keys and choose New key. Keep Read and Write ticked and, if it asks for Data access, keep App storage only. img.pro shows the key once, so copy it.', 'bandwidth-saver');
+        $key_step = __('In the App, open API Keys and choose New key. Keep Read and Write ticked. img.pro shows the key once, so copy it.', 'bandwidth-saver');
         ?>
         <h2 class="title"><?php echo $reconnect ? esc_html__('Replace your API key', 'bandwidth-saver') : esc_html__('Connect img.pro', 'bandwidth-saver'); ?></h2>
         <?php if ($reconnect) : ?>

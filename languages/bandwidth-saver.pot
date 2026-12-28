@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T00:00:02+00:00\n"
+"POT-Creation-Date: 2026-12-28T00:17:23+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 3.0.1\n"
 "X-Domain: bandwidth-saver\n"
@@ -69,7 +69,7 @@ msgid "This key cannot upload images. Create a key with Read and Write permissio
 msgstr ""
 
 #: includes/class-imgpro-cdn-admin-ajax.php:157
-msgid "This App is paused or unavailable on img.pro, and this key stops working while it is. Check the App's Overview on img.pro, or use a key with App storage only data access."
+msgid "This App is paused or unavailable on img.pro, and its API keys stop working while it is. Check the App's Overview on img.pro, or use a key from another App."
 msgstr ""
 
 #: includes/class-imgpro-cdn-admin-ajax.php:160
@@ -312,7 +312,7 @@ msgstr ""
 #. translators: %s: Label of the Try again now button.
 #: includes/class-imgpro-cdn-admin.php:447
 #, php-format
-msgid "Your img.pro App is paused or unavailable, and this key stops working while it is. Check the App's Overview on img.pro, and once the App is active again, click %s. A key with App storage only data access keeps working while the App is paused."
+msgid "Your img.pro App is paused or unavailable, and its API keys stop working while it is. Check the App's Overview on img.pro, and once the App is active again, click %s."
 msgstr ""
 
 #: includes/class-imgpro-cdn-admin.php:449
@@ -376,7 +376,7 @@ msgid "You do not have permission to access this page."
 msgstr ""
 
 #: includes/class-imgpro-cdn-admin.php:572
-msgid "In the App, open API Keys and choose New key. Keep Read and Write ticked and, if it asks for Data access, keep App storage only. img.pro shows the key once, so copy it."
+msgid "In the App, open API Keys and choose New key. Keep Read and Write ticked. img.pro shows the key once, so copy it."
 msgstr ""
 
 #: includes/class-imgpro-cdn-admin.php:574

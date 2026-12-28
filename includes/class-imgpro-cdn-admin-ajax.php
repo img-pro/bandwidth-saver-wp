@@ -154,7 +154,7 @@ class ImgPro_CDN_Admin_Ajax {
                 : __('This key cannot upload images. Create a key with Read and Write permission.', 'bandwidth-saver');
         }
         if ('app_suspended' === $code) {
-            return __('This App is paused or unavailable on img.pro, and this key stops working while it is. Check the App\'s Overview on img.pro, or use a key with App storage only data access.', 'bandwidth-saver');
+            return __('This App is paused or unavailable on img.pro, and its API keys stop working while it is. Check the App\'s Overview on img.pro, or use a key from another App.', 'bandwidth-saver');
         }
         if ('app_blocked' === $code) {
             return __('This App is unavailable right now. Write to support@img.pro.', 'bandwidth-saver');

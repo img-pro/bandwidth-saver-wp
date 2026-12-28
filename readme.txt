@@ -86,7 +86,7 @@ This plugin is for images only. Video, audio and other files keep loading from y
 
 1. Install and activate the plugin.
 2. Sign in at [img.pro/apps](https://img.pro/apps) and create an App. Its first 100 images need no card.
-3. In the App, open **API Keys** and choose **New key**. Keep **Read** and **Write** ticked and, if it asks for **Data access**, keep **App storage only**. img.pro shows the key once, so copy it.
+3. In the App, open **API Keys** and choose **New key**. Keep **Read** and **Write** ticked. img.pro shows the key once, so copy it.
 4. In WordPress, go to **Settings > Bandwidth Saver**, paste the key and click **Connect**.
 
 From then on, each image is copied the first time a page shows it, and switches to img.pro as soon as its copy is ready. The settings page shows how many files are copied, queued and not copied yet.
@@ -202,6 +202,8 @@ Service provider: img.pro. [Terms of Service](https://img.pro/terms), [Privacy P
 * Changed: The settings page links to img.pro's plans instead of repeating their limits.
 * Fixed: The settings page names your App's plan when it is Start or Growth.
 * Fixed: The notice for a full App no longer suggests a plan img.pro does not sell any more.
+* Fixed: Deleting the only images a site had copied now deletes their copies from img.pro at once. They stayed in the App until another image was copied.
+* Fixed: The texts about API keys match img.pro, which has one kind of key now. No key works while its App is paused.
 * Tested with WordPress 7.2.
 
 = 2.0.0 =

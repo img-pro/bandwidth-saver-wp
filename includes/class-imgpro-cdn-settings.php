@@ -52,7 +52,7 @@ class ImgPro_CDN_Settings {
     const PAUSE_AUTH = 'auth';
 
     /**
-     * Sync paused: the App is paused, or blocked, and the key is App-wide
+     * Sync paused: the App is paused or blocked, which stops its keys
      * (img.pro answers both with app_suspended)
      *
      * @since 2.0.0
