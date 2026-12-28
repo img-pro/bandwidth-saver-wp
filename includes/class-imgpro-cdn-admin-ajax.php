@@ -291,10 +291,11 @@ class ImgPro_CDN_Admin_Ajax {
         $status = $this->sync->get_status();
 
         return [
-            'connected' => true,
-            'status'    => $status,
-            'labels'    => ImgPro_CDN_Admin::status_labels($status),
-            'images'    => is_array($usage) ? ImgPro_CDN_Admin::format_image_counts($usage) : null,
+            'connected'  => true,
+            'status'     => $status,
+            'labels'     => ImgPro_CDN_Admin::status_labels($status),
+            'images'     => is_array($usage) ? ImgPro_CDN_Admin::format_image_counts($usage) : null,
+            'new_images' => ImgPro_CDN_Admin::format_month_counts($usage),
         ];
     }
 }

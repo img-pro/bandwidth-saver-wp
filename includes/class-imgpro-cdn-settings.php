@@ -36,7 +36,8 @@ class ImgPro_CDN_Settings {
     const PAUSE_NONE = '';
 
     /**
-     * Sync paused: the App reached its plan's image limit
+     * Sync paused: the App reached a limit of its plan, on the images it
+     * keeps or on the new ones it adds in a month
      *
      * @since 2.0.0
      * @var string

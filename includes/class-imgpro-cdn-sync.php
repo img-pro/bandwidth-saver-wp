@@ -474,8 +474,8 @@ class ImgPro_CDN_Sync {
                 return $this->stopped_result();
             }
 
-            // At the image limit deletions still run, and they are what
-            // makes room, so the App is checked after them
+            // At a limit deletions still run, and they make room among the
+            // images the App keeps, so the App is checked after them
             if (ImgPro_CDN_Settings::PAUSE_QUOTA === $this->settings->get('pause_reason')) {
                 $this->lift_quota_pause($api, $this->deleted > 0);
             }
@@ -548,8 +548,8 @@ class ImgPro_CDN_Sync {
      * Whether a pause stops the worker altogether
      *
      * Every pause does but the quota pause: a rejected key, or a paused,
-     * blocked or deleted App, refuses deletions too. At the image limit,
-     * deleting still works, and it is what makes room.
+     * blocked or deleted App, refuses deletions too. At a limit, deleting
+     * still works, and it makes room among the images the App keeps.
      *
      * @param string $pause PAUSE_* constant.
      * @return bool
@@ -561,10 +561,10 @@ class ImgPro_CDN_Sync {
     /**
      * Lift a quota pause once the App has room again
      *
-     * The App's owner may upgrade it in Billing, or deletions free room.
-     * Checked at most every 15 minutes, and right after deletions; a resume
-     * that finds the App full again just pauses again, since img.pro stores
-     * nothing it refuses.
+     * The App's owner may upgrade it in Billing, deletions free room, or a
+     * new month starts. Checked at most every 15 minutes, and right after
+     * deletions; a resume that finds the App full again just pauses again,
+     * since img.pro stores nothing it refuses.
      *
      * @param ImgPro_CDN_API $api   API client.
      * @param bool           $now   Check whatever the last check's time.
@@ -596,16 +596,60 @@ class ImgPro_CDN_Sync {
     /**
      * Whether img.pro takes new images, going by a usage response
      *
+     * A plan has two limits: the images an App keeps, and the new ones it
+     * adds in a calendar month (UTC). This is the one rule for both; which
+     * of them is reached decides only the words (see
+     * ImgPro_CDN_Admin::pause_message()).
+     *
      * @param array|null $usage Usage object.
      * @return bool False when unknown.
      */
     public static function has_room($usage) {
-        if (!is_array($usage)) {
-            return false;
-        }
+        return is_array($usage) && self::can_keep_more($usage) && self::can_add_more($usage);
+    }
+
+    /**
+     * Whether the App keeps fewer images than its plan allows
+     *
+     * @since 2.0.3
+     * @param array $usage Usage object.
+     * @return bool
+     */
+    public static function can_keep_more($usage) {
         $used  = $usage['limits']['images']['used'] ?? null;
         $limit = $usage['limits']['images']['limit'] ?? null;
         return empty($usage['limits_enforced']) || null === $limit || (null !== $used && (int) $used < (int) $limit);
+    }
+
+    /**
+     * Whether the App can add a new image this month
+     *
+     * img.pro's own answer, never worked out from the numbers beside it:
+     * more new images may be turned on in Billing and still take none, as
+     * after a payment that failed. Deleting an image gives nothing back in
+     * the month.
+     *
+     * @since 2.0.3
+     * @param array $usage Usage object.
+     * @return bool True for an answer that says nothing of the month.
+     */
+    public static function can_add_more($usage) {
+        return false !== ($usage['month']['new_images']['room'] ?? null);
+    }
+
+    /**
+     * Whether img.pro refused an image at a limit within the last minute
+     *
+     * The settings page resumes copying when it loads and the App has room,
+     * and loads again when copying pauses. Should img.pro say there is room
+     * and refuse the image all the same, it would do both without end; a
+     * refusal this recent stands instead.
+     *
+     * @since 2.0.3
+     * @return bool
+     */
+    public static function refused_just_now() {
+        return (int) self::get_state()['quota_refused_at'] > time() - MINUTE_IN_SECONDS;
     }
 
     /**
@@ -1664,7 +1708,7 @@ class ImgPro_CDN_Sync {
      * What an API error means for the sync
      *
      * - auth:     the key was rejected or cannot upload (pause)
-     * - quota:    the App reached its plan's image limit (pause)
+     * - quota:    the App reached a limit of its plan (pause)
      * - app:      the App is paused or blocked, which stops its keys (pause)
      * - blocked:  the App is blocked (pause)
      * - deleting: the App's storage is being deleted (pause)
@@ -1758,6 +1802,9 @@ class ImgPro_CDN_Sync {
             'deleting' => ImgPro_CDN_Settings::PAUSE_DELETING,
         ];
         if (isset($pauses[$class])) {
+            if ('quota' === $class) {
+                $changes['quota_refused_at'] = time();
+            }
             self::save_state(array_merge($state, $changes));
             $this->pause($pauses[$class], $message);
             return;
@@ -1803,7 +1850,7 @@ class ImgPro_CDN_Sync {
             'pause_reason' => $reason,
             'pause_detail' => $detail,
         ]);
-        // The notices name the plan and its limit; show them as they are now
+        // The notices name the limit that was reached; show it as it is now
         delete_transient(ImgPro_CDN_Admin::USAGE_TRANSIENT);
     }
 
@@ -2134,6 +2181,7 @@ class ImgPro_CDN_Sync {
             'failing_files'    => 0,
             'canary_skip'      => [],
             'quota_checked_at' => 0,
+            'quota_refused_at' => 0,
             'last_error'       => '',
             'remove_cursor'    => '',
             'remove_skip'      => [],

@@ -4,7 +4,7 @@ Tags: image cdn, cdn, images, core web vitals, page speed
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.2
+Stable tag: 2.0.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,15 +44,23 @@ SVG, BMP, ICO, TIFF, animated PNGs and files over 20 MB stay on your server and 
 
 = Pricing =
 
-The plugin is free. Storage and delivery are provided by your img.pro App, and img.pro plans count stored images, not bandwidth. Your App's first 100 images are free. For more, the App needs a plan:
+The plugin is free. Storage and delivery are provided by your img.pro App. Its plan says how many images the App keeps and how many new ones it adds in a month. Bandwidth is not counted.
 
-* **Start**: up to 1,000 images per App, $10 a year.
-* **Growth**: up to 10,000 images per App, $10 a month.
-* **Unlimited**: no image limit, $29 a month.
+Your App's first 100 images are free. To keep more than 100, or to add more than 100 in a month, the App needs a plan:
+
+* **Start**: keep 1,000 images and add 1,000 a month, for $10 a year.
+* **Growth**: keep 10,000 images and add 10,000 a month, for $10 a month.
+* **Unlimited**: keep as many images as you like and add 10,000 a month, for $29 a month.
+
+On Growth and Unlimited, the App's Owner or an Admin can turn on **More new images** in Billing: $1 for each 1,000 past the month's 10,000, up to a spending limit they write.
 
 See [img.pro pricing](https://img.pro/product/pricing) for the current plans.
 
-Each copied file counts as one image. WordPress saves every photo in several sizes, often 4 to 8. When a page shows a photo, every size its srcset offers the browser is copied, so a photo usually uses 4 to 6 images, and a small one fewer. That makes 100 images about 20 photos, and 1,000 images about 200. Images no page shows use none.
+Each copied file counts as one image. WordPress saves every photo in several sizes, often 4 to 8. When a page shows a photo, every size its srcset offers the browser is copied, so a photo usually uses 4 to 6 images, and a small one fewer. That makes 100 images about 20 photos, 1,000 images about 200, and 10,000 images about 2,000. Images no page shows use none.
+
+Months start on the 1st (UTC). Deleting an image makes room among the images your App keeps, but the month's count stays as it is.
+
+Moving a big site? Write to support@img.pro and we'll plan the move with you.
 
 = The Media Library =
 
@@ -105,7 +113,7 @@ No. Your original files stay on your server and your database keeps its normal U
 
 = How many img.pro images will my site use? =
 
-Only files your pages show are copied, and each copied file counts as one image. WordPress saves a photo in several sizes, often 4 to 8, and a page that shows it offers most of them to the browser in its srcset, so a photo usually uses 4 to 6 images. Images no page shows, such as old uploads nothing links to, use none. Images your posts load from other websites count too, one image each. The settings page shows how many files are copied and how many images your App stores.
+Only files your pages show are copied, and each copied file counts as one image. WordPress saves a photo in several sizes, often 4 to 8, and a page that shows it offers most of them to the browser in its srcset, so a photo usually uses 4 to 6 images. Images no page shows, such as old uploads nothing links to, use none. Images your posts load from other websites count too, one image each. A file that is copied again, such as a regenerated thumbnail, is a new image of the month again. The settings page shows how many files are copied, how many images your App stores and how many it added this month.
 
 = Can I copy an image before a page shows it? =
 
@@ -113,11 +121,16 @@ Yes. In the Media Library, choose **Copy to img.pro** under the image in list vi
 
 Bandwidth Saver changes image URLs in post content, widgets, featured images and images output with `wp_get_attachment_image()`. Images whose URL a theme or plugin reads directly, such as background images in theme CSS or a social sharing image, keep their server address; copy them and use **Copy img.pro URL** in their details.
 
-= What happens when my img.pro App reaches its plan's limit? =
+= What happens when my img.pro App reaches a limit of its plan? =
 
-Copying pauses. Images that were already copied keep loading from img.pro, and new ones keep loading from their original address. The App's Owner or an Admin can upgrade it in Billing on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too. Copying starts again on its own once the App has room, or you can click **Try again now** on the settings page.
+Copying pauses. Images that were already copied keep loading from img.pro, and new ones keep loading from their original address. The settings page says which limit it is:
 
-Deleting this site's images in the img.pro App itself does not make room for long: WordPress still uses those files, so Bandwidth Saver notices the missing copies (it checks up to 200 of its copies every hour, oldest first) and copies the files again. Until then, pages load those images from your server.
+* **The images your App keeps.** The App's Owner or an Admin can upgrade it in Billing on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too. Copying starts again on its own once the App has room.
+* **The new images of the month.** Copying starts again on its own on the 1st. To copy sooner, the App's Owner or an Admin can go to Billing on img.pro. On Free and Start, they can upgrade the App. On Growth and Unlimited, they can turn on more new images, or raise the spending limit if those are on already. Deleting media does not help here.
+
+After a change in Billing, click **Try again now** on the settings page to copy right away.
+
+Deleting this site's images in the img.pro App itself does not make room for long: WordPress still uses those files, so Bandwidth Saver notices the missing copies (it checks up to 200 of its copies every hour, oldest first) and copies the files again, as new images of the month. Until then, pages load those images from your server.
 
 = Does img.pro resize or convert my images? =
 
@@ -125,7 +138,7 @@ img.pro does not resize them. WordPress keeps creating every size, and img.pro s
 
 = Can several sites use the same img.pro App? =
 
-Yes. Each image is labelled with the site it came from, and the plugin only lists or deletes images that carry its own site's label. All sites share the App's image limit.
+Yes. Each image is labelled with the site it came from, and the plugin only lists or deletes images that carry its own site's label. All sites share the App's limits, on the images it keeps and on the new ones it adds in a month.
 
 = I copied my site to a staging site. What should I do? =
 
@@ -173,7 +186,7 @@ Version 2.0 replaces the old managed CDN and the self-hosted Cloudflare Worker w
 == Screenshots ==
 
 1. Connect your img.pro App with an API key
-2. See what is copied to img.pro and how many images your App stores
+2. See what is copied to img.pro, how many images your App stores and how many it added this month
 3. The img.pro column and Copy to img.pro in the Media Library
 
 == Privacy ==
@@ -196,6 +209,12 @@ This plugin connects to **img.pro**, an image hosting and CDN service, to store 
 Service provider: img.pro. [Terms of Service](https://img.pro/terms), [Privacy Policy](https://img.pro/privacy).
 
 == Changelog ==
+
+= 2.0.3 =
+* Changed: img.pro's plans now say how many images an App keeps and how many new ones it adds in a month. Start keeps 1,000 and adds 1,000 a month, Growth keeps 10,000 and adds 10,000, and Unlimited keeps as many as you like and adds 10,000. An App's first 100 images are free.
+* New: The settings page shows how many new images your App added this month, and warns you when few are left.
+* New: When the month's new images are used up, copying pauses and starts again on its own on the 1st. The settings page and the Media Library say so, and what you can do to copy sooner.
+* Fixed: At the month's limit, the settings page no longer reloads over and over.
 
 = 2.0.2 =
 * Changed: The settings page and this page say that an App's first 100 images are free.
@@ -261,6 +280,9 @@ Service provider: img.pro. [Terms of Service](https://img.pro/terms), [Privacy P
 * Improved: Unlimited bandwidth for paid tier
 
 == Upgrade Notice ==
+
+= 2.0.3 =
+img.pro's plans now count the new images an App adds in a month. This version shows that number, and pauses until the 1st when it is used up. Please update: at that limit, the settings page of earlier versions keeps reloading.
 
 = 2.0.2 =
 Only words changed: the settings page says that your App's first 100 images are free.

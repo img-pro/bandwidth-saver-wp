@@ -1,6 +1,6 @@
 # Bandwidth Saver: Image CDN
 
-[![WordPress Plugin Version](https://img.shields.io/badge/version-2.0.2-blue.svg)](https://wordpress.org/plugins/bandwidth-saver/)
+[![WordPress Plugin Version](https://img.shields.io/badge/version-2.0.3-blue.svg)](https://wordpress.org/plugins/bandwidth-saver/)
 [![Requires WordPress Version](https://img.shields.io/badge/wordpress-6.2%2B-blue.svg)](https://wordpress.org/download/)
 [![Requires PHP Version](https://img.shields.io/badge/php-7.4%2B-purple.svg)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-red.svg)](LICENSE)
@@ -12,7 +12,7 @@
 Bandwidth Saver serves the images on your public pages from your own img.pro App. Each file is copied the first time a page shows it, and image URLs are rewritten at render time so visitors load the copies from img.pro.
 
 - **Bring your own img.pro App.** Each site pastes an API key from an App it owns. Storage, limits and billing live in img.pro.
-- **Copied on demand.** Only files pages show are uploaded, so files nothing uses never count against the App's image limit. The Media Library can copy any image ahead of time, and images posts load from other websites are imported by their address.
+- **Copied on demand.** Only files pages show are uploaded, so files nothing uses never count against the App's limits. The Media Library can copy any image ahead of time, and images posts load from other websites are imported by their address.
 - **Uploads from disk.** Files are read from the uploads folder, so staging, password-protected and local sites work.
 - **WordPress stays in charge.** Every size WordPress generates is uploaded unchanged and served at the same dimensions, as img.pro's re-encoded copy in the same format (HEIC as JPEG), without metadata. Animated PNGs stay on the server, because img.pro serves PNGs as still images.
 - **Safe fallback.** Images not copied yet keep their server URLs, and every rewritten image falls back to its server URL if img.pro does not answer.
@@ -26,11 +26,27 @@ Bandwidth Saver serves the images on your public pages from your own img.pro App
 ## Setup
 
 1. Install and activate the plugin.
-2. Create an App at [img.pro/apps](https://img.pro/apps). Its first 100 images are free. More images need one of the [plans](https://img.pro/product/pricing).
+2. Create an App at [img.pro/apps](https://img.pro/apps). Its first 100 images are free. More images need a [plan](#plans).
 3. In the App, open **API Keys** and choose **New key**. Keep **Read** and **Write** ticked. A key stops working while its App is paused.
 4. Go to **Settings > Bandwidth Saver**, paste the key and click **Connect**.
 
-From then on, each file is copied the first time a page shows it. The settings page shows how many files are copied, queued, not copied yet and failed, and the App's image count.
+From then on, each file is copied the first time a page shows it. The settings page shows how many files are copied, queued, not copied yet and failed, how many images the App stores and how many new ones it added this month.
+
+## Plans
+
+An App's plan says how many images it keeps and how many new ones it adds in a month. Months start on the 1st (UTC). Your App's first 100 images are free. To keep more than 100, or to add more than 100 in a month, the App needs a plan:
+
+| Plan | Keep | Add in a month | Price |
+|------|------|----------------|-------|
+| Start | 1,000 images | 1,000 | $10 a year |
+| Growth | 10,000 images | 10,000 | $10 a month |
+| Unlimited | As many as you like | 10,000 | $29 a month |
+
+On Growth and Unlimited, the App's Owner or an Admin can turn on **More new images** in Billing: $1 for each 1,000 past the month's 10,000, up to a spending limit they write. See [img.pro pricing](https://img.pro/product/pricing) for the current plans.
+
+Each copied file is one image. WordPress saves every photo in several sizes, and a photo on a page usually uses 4 to 6 of them, so 1,000 images are about 200 photos. A file that is copied again (a regenerated thumbnail, or a copy deleted in the App) is a new image of the month again. Deleting an image makes room among the images the App keeps, and gives nothing back in the month.
+
+Moving a big site? Write to support@img.pro and we'll plan the move with you.
 
 ## How It Works
 
@@ -42,7 +58,7 @@ Files are copied on demand. The rewriter looks up every media library URL a page
 
 A background worker, run by WP-Cron and by the settings page while it is open, works through four phases:
 
-1. **Deletions**: removes img.pro copies of files that were deleted or replaced. It runs again right before uploads, so copies retired earlier in the same run are gone before their replacements count against the App's image limit.
+1. **Deletions**: removes img.pro copies of files that were deleted or replaced. It runs again right before uploads, so copies retired earlier in the same run are gone before their replacements count against the images the App keeps.
 2. **Scan**: walks the media library in batches and records every file as `idle`, then retires, also in batches, the rows of attachments deleted while the plugin was inactive whose files are gone.
 3. **Match**: after a reconnect, adopts images already in the App (same site label, path, byte size and MD5 hash) for files not copied yet, instead of uploading them again. Copies already queued for deletion are never adopted.
 4. **Upload**: `POST /v1/images` from disk, with an idempotency key per file version. For 24 hours img.pro answers a key that made an image with that image again, so a file sent again from scratch (Retry failed files, Copy to img.pro on a failed file, a copy lost from the App, a file rewritten in place at the same size and time, or an import that timed out at its website) counts a retry on its row, and the count is part of the key. An attempt that failed is retried with the same key, unless that key was first sent 20 hours ago or more: img.pro keeps a key's state for 24 hours, so an older key is replaced (a retry) before it is sent again. Files copied from the Media Library go first; files that failed before go after files not tried yet, and a file started over takes its old place among them again.
@@ -51,11 +67,19 @@ Uploads are labelled `site`, `wp_id` and `wp_size`, with `wp_file`, `wp_bytes` a
 
 Core's image editor writes new file names, so an edited image's files wait for a page (or **Copy to img.pro**) like any upload. A file rewritten at the same path (regenerated thumbnails, or `IMAGE_EDIT_OVERWRITE`) is queued at once when its old version was copied or queued, and its old copy is deleted. WordPress keeps the previous files of an edit (to restore them, and posts may still embed them), so their copies stay until WordPress deletes those files. Deleting an attachment deletes its copies.
 
-Sync pauses on `quota_exceeded` (and resumes on its own once `GET /v1/usage` shows room), a rejected key, a paused or blocked App, or one being deleted, and waits on `429` and `503` using `Retry-After`. Connection and other server errors back off for a minute, doubling up to an hour while they repeat. A failed read or write in the site's own database makes the worker wait the same way when it happens in the scan, the matching step or while recording an upload; the step then resumes where it stopped. One run works at a time: the worker lock is a row in the options table, claimed with a single `UPDATE` that only succeeds while the row is free or its time (the database's clock) is over 3 minutes old. It is renewed every minute while the run works and freed when the run ends, even by most fatal errors; when PHP cannot finish its shutdown work (memory ran out, or the process was killed), it frees itself once it is 3 minutes old. A queued deletion of a copy that a row still serves waits until that row is settled. A failing file is only charged an attempt (5 before it is marked failed) while img.pro otherwise answers: the first server error in a row is checked against `GET /v1/usage`, and after 3 in a row the worker tries files of other attachments (up to two) before backing off. Newly queued files cut short a wait that only failing files caused. Deletions img.pro refuses are retried on later runs, and a batch rejected as a whole is split in halves to isolate the bad ids.
+Sync pauses on `quota_exceeded`, a rejected key, a paused or blocked App, or one being deleted, and waits on `429` and `503` using `Retry-After`. Connection and other server errors back off for a minute, doubling up to an hour while they repeat. A failed read or write in the site's own database makes the worker wait the same way when it happens in the scan, the matching step or while recording an upload; the step then resumes where it stopped. One run works at a time: the worker lock is a row in the options table, claimed with a single `UPDATE` that only succeeds while the row is free or its time (the database's clock) is over 3 minutes old. It is renewed every minute while the run works and freed when the run ends, even by most fatal errors; when PHP cannot finish its shutdown work (memory ran out, or the process was killed), it frees itself once it is 3 minutes old. A queued deletion of a copy that a row still serves waits until that row is settled. A failing file is only charged an attempt (5 before it is marked failed) while img.pro otherwise answers: the first server error in a row is checked against `GET /v1/usage`, and after 3 in a row the worker tries files of other attachments (up to two) before backing off. Newly queued files cut short a wait that only failing files caused. Deletions img.pro refuses are retried on later runs, and a batch rejected as a whole is split in halves to isolate the bad ids.
 
 Once an hour the worker also checks that copies are still on img.pro, the ones confirmed longest ago first (up to 200, with `GET /v1/images?ids=` and, for ids it leaves out, `GET /v1/images/{id}`). A copy deleted in the App is queued to be copied again, under a new idempotency key. One whose processing failed is deleted and its file listed as failed, for Retry failed files to try again. A blocked one stops being served and is listed as staying on the server. A queued deletion from an earlier key whose copy is in another App's storage (the first path segment of its `src.img.pro` URL) is not sent, since that key's batch delete would report it deleted anyway: it is counted, and the settings page says once that those images stay in the old App.
 
 A run stops without touching anything when the site disconnects or connects another key while it is busy.
+
+#### At a limit of the plan
+
+`quota_exceeded` is the answer at both limits: the images the App keeps, and the new ones it adds in a month. `ImgPro_CDN_Sync::has_room()` is the one rule that tells from `GET /v1/usage` whether the App takes new images again: `limits.images` has room, and `month.new_images.room` is not `false` (an answer without `month` is judged by the first alone). `room` is img.pro's own answer and is never worked out from the numbers beside it, since more new images can be turned on and still take none.
+
+The worker asks on its hourly run and right after deletions; the settings page and the Media Library ask when they load. So a pause at the month's limit ends on its own within an hour of the new month. A refusal less than a minute old stands on the settings page whatever the usage says, because that page resumes when it loads and loads again when copying pauses.
+
+`ImgPro_CDN_Admin::pause_message()` words the two apart. With both limits reached it tells the one on the images kept, which an upgrade fixes, and it suggests deleting media only while the month still has room.
 
 ### URL rewriting
 
@@ -96,13 +120,13 @@ On a multisite network, content rendered inside `switch_to_blog()` uses that sit
 
 ### Media Library
 
-Copying is gated on the plugin's capability (`manage_imgpro_cdn` or `manage_options`), since copies spend the App's image allowance, plus `edit_post` for each item. Nothing shows while no key is connected or while the site's images are being deleted.
+Copying is gated on the plugin's capability (`manage_imgpro_cdn` or `manage_options`), since copies use up the App's images, plus `edit_post` for each item. Nothing shows while no key is connected or while the site's images are being deleted.
 
 - **List view**: an `img.pro` column (Copied, Queued, Not copied yet, Copy failed with its reason, Stays on your server for files img.pro does not accept, missing files and blocked images, Not an image, or Files not found for an image with no file recorded in the uploads folder), a **Copy to img.pro** row action and a bulk action. Both go through `handle_bulk_actions-upload` and reload the list with a counted notice, like Trash. Statuses for a page of attachments are looked up in one batch.
 - **Attachment details** (media modal) and the **edit screen** (Save box): the same status, a **Copy to img.pro** button that copies in place over admin-ajax, and **Copy img.pro URL**, which uses core's clipboard handlers.
 - A copy queues the image's files with priority and runs the worker for up to 8 seconds on those files only; whatever is left finishes in the background.
 
-There is no "copy everything" control: copying files no page shows would spend the App's limit on images nobody sees.
+There is no "copy everything" control: copying files no page shows would spend the App's images, and the month's new ones, on files nobody sees.
 
 ### Supported files
 

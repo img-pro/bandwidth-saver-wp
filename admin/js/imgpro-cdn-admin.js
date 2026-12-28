@@ -109,9 +109,14 @@
             setText('imgpro-count-' + key, labels.counts[key]);
         });
         setText('imgpro-usage-images', payload.images);
+        setText('imgpro-usage-new-images', payload.new_images);
 
         setHidden($('imgpro-row-deleting'), !status.deleting);
         setHidden($('imgpro-row-remote'), !status.remote);
+        // Without an answer from img.pro the last number stays, as above
+        if (payload.new_images) {
+            setHidden($('imgpro-row-new-images'), false);
+        }
         setHidden($('imgpro-retry'), !status.failed);
         setHidden($('imgpro-resume'), !canResume(status));
 

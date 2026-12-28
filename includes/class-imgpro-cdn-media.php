@@ -310,8 +310,9 @@ class ImgPro_CDN_Media {
         }
         $pause = (string) $this->settings->get('pause_reason');
         if (ImgPro_CDN_Settings::PAUSE_QUOTA === $pause && ImgPro_CDN_Sync::has_room(ImgPro_CDN_Admin::get_usage($this->settings))) {
-            // The App was upgraded, or deletions freed room, since copying
-            // paused; the worker checks that only now and then
+            // The App was upgraded, deletions freed room, or a new month
+            // started since copying paused; the worker checks that only now
+            // and then
             $this->sync->resume();
             $this->settings->refresh();
             $pause = (string) $this->settings->get('pause_reason');
@@ -556,7 +557,8 @@ class ImgPro_CDN_Media {
         if (ImgPro_CDN_Settings::PAUSE_NONE === $pause) {
             return;
         }
-        // The App was upgraded, or deletions freed room, since copying paused
+        // The App was upgraded, deletions freed room, or a new month started
+        // since copying paused
         if (ImgPro_CDN_Settings::PAUSE_QUOTA === $pause && ImgPro_CDN_Sync::has_room(ImgPro_CDN_Admin::get_usage($this->settings))) {
             $this->sync->resume();
             return;
