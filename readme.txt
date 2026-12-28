@@ -198,7 +198,7 @@ Service provider: img.pro. [Terms of Service](https://img.pro/terms), [Privacy P
 == Changelog ==
 
 = 2.0.1 =
-* Changed: img.pro has new plans. An App's first 100 images need no card. Start holds up to 1,000 images, Growth up to 10,000, and Unlimited has no image limit. An App over its limit keeps every image it has, and those keep loading from img.pro.
+* Changed: img.pro has new plans. An App's first 100 images need no card. Start holds up to 1,000 images, Growth up to 10,000, and Unlimited has no image limit. An App at or over its limit keeps every image it has, and those keep loading from img.pro. New ones keep loading from their original address until the App has room.
 * Changed: The settings page links to img.pro's plans instead of repeating their limits.
 * Fixed: The settings page names your App's plan when it is Start or Growth.
 * Fixed: The notice for a full App no longer suggests a plan img.pro does not sell any more.
@@ -258,7 +258,7 @@ Service provider: img.pro. [Terms of Service](https://img.pro/terms), [Privacy P
 == Upgrade Notice ==
 
 = 2.0.1 =
-img.pro has new plans. This version shows them, and names your App's plan correctly on the settings page.
+img.pro has new plans. This version links to them, and names your App's plan correctly on the settings page.
 
 = 2.0.0 =
 Major change: the managed CDN and self-hosted mode are gone. Bandwidth Saver now uses your own img.pro App. After updating, images load from your server until you connect an img.pro API key. If you use a page cache, clear it after updating.
