@@ -466,6 +466,10 @@ class ImgPro_CDN_Sync {
                 return $this->remove_step($api, $deadline);
             }
 
+            // Learned while a copy shows it, for a site whose state has none
+            // yet; see current_storage()
+            $this->current_storage();
+
             if (!$this->delete_step($api, $deadline)) {
                 return $this->stopped_result();
             }
@@ -507,7 +511,10 @@ class ImgPro_CDN_Sync {
                 return $this->stopped_result();
             }
 
-            if (!$this->upload_step($api, $deadline)) {
+            $finished = $this->upload_step($api, $deadline);
+            // The first copies may be deleted before the next run
+            $this->current_storage();
+            if (!$finished) {
                 return $this->stopped_result();
             }
 
@@ -786,7 +793,8 @@ class ImgPro_CDN_Sync {
      * App storage the current key's copies are in
      *
      * Learned from the first copy and kept in the state, so it is still
-     * known after every copy is gone.
+     * known after every copy is gone. run() asks for it even with nothing to
+     * delete: when the only copies are deleted, no row shows it any more.
      *
      * @return string See ImgPro_CDN_Files::storage_of(); empty while unknown.
      */
@@ -1657,7 +1665,7 @@ class ImgPro_CDN_Sync {
      *
      * - auth:     the key was rejected or cannot upload (pause)
      * - quota:    the App reached its plan's image limit (pause)
-     * - app:      the App is paused, or blocked, and this key is App-wide (pause)
+     * - app:      the App is paused or blocked, which stops its keys (pause)
      * - blocked:  the App is blocked (pause)
      * - deleting: the App's storage is being deleted (pause)
      * - throttle: img.pro asked to slow down (wait)
