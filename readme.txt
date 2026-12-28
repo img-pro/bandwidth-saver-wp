@@ -4,7 +4,7 @@ Tags: image cdn, cdn, images, core web vitals, page speed
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ Bandwidth Saver serves the images on your pages from your own [img.pro](https://
 
 = How It Works =
 
-1. Create an App on img.pro (the Free plan works) and copy an API key with Read and Write permission.
+1. Create an App on img.pro and copy an API key with Read and Write permission.
 2. Paste the key in **Settings > Bandwidth Saver**.
 3. The first time a page shows an image, the plugin copies it to your App in the background. Until the copy is ready, the image loads from your server.
 4. From then on, pages load the image from img.pro. Images no page shows are not copied unless you copy them from the Media Library, so until then they use none of your App's images.
@@ -44,15 +44,15 @@ SVG, BMP, ICO, TIFF, animated PNGs and files over 20 MB stay on your server and 
 
 = Pricing =
 
-The plugin is free. Storage and delivery are provided by your img.pro App, and img.pro plans count stored images, not bandwidth:
+The plugin is free. Storage and delivery are provided by your img.pro App, and img.pro plans count stored images, not bandwidth. Your App's first 100 images need no card. For more, the App needs a plan:
 
-* **Free**: up to 5,000 images per App, at no cost.
-* **Pro**: up to 50,000 images per App, for $20 a month.
-* **Unlimited**: no limit, for $100 a month.
+* **Start**: up to 1,000 images per App, $10 a year.
+* **Growth**: up to 10,000 images per App, $10 a month.
+* **Unlimited**: no image limit, $29 a month.
 
 See [img.pro pricing](https://img.pro/product/pricing) for the current plans.
 
-Each copied file counts as one image. WordPress saves every photo in several sizes, often 4 to 8. When a page shows a photo, every size its srcset offers the browser is copied, so a photo usually uses 4 to 6 images, and a small one fewer. Images no page shows use none.
+Each copied file counts as one image. WordPress saves every photo in several sizes, often 4 to 8. When a page shows a photo, every size its srcset offers the browser is copied, so a photo usually uses 4 to 6 images, and a small one fewer. That makes 100 images about 20 photos, and 1,000 images about 200. Images no page shows use none.
 
 = The Media Library =
 
@@ -85,7 +85,7 @@ This plugin is for images only. Video, audio and other files keep loading from y
 == Installation ==
 
 1. Install and activate the plugin.
-2. Sign in at [img.pro/apps](https://img.pro/apps) and create an App. The Free plan works.
+2. Sign in at [img.pro/apps](https://img.pro/apps) and create an App. Its first 100 images need no card.
 3. In the App, open **API Keys** and choose **New key**. Keep **Read** and **Write** ticked and, if it asks for **Data access**, keep **App storage only**. img.pro shows the key once, so copy it.
 4. In WordPress, go to **Settings > Bandwidth Saver**, paste the key and click **Connect**.
 
@@ -97,7 +97,7 @@ On a multisite network, each site connects its own key from its own **Settings >
 
 = Do I need an img.pro account? =
 
-Yes. Bandwidth Saver 2.0 serves images from your own img.pro App, so you need an img.pro account and an API key. The Free plan is enough to get started.
+Yes. Bandwidth Saver 2.0 serves images from your own img.pro App, so you need an img.pro account and an API key. See [img.pro pricing](https://img.pro/product/pricing) for what it costs.
 
 = Will this change the files on my server? =
 
@@ -115,7 +115,7 @@ Bandwidth Saver changes image URLs in post content, widgets, featured images and
 
 = What happens when my img.pro App reaches its plan's limit? =
 
-Copying pauses. Images that were already copied keep loading from img.pro, and new ones keep loading from their original address. The App's owner can upgrade it in Billing on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too. Copying starts again on its own once the App has room, or you can click **Try again now** on the settings page.
+Copying pauses. Images that were already copied keep loading from img.pro, and new ones keep loading from their original address. The App's Owner or an Admin can upgrade it in Billing on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too. Copying starts again on its own once the App has room, or you can click **Try again now** on the settings page.
 
 Deleting this site's images in the img.pro App itself does not make room for long: WordPress still uses those files, so Bandwidth Saver notices the missing copies (it checks up to 200 of its copies every hour, oldest first) and copies the files again. Until then, pages load those images from your server.
 
@@ -197,6 +197,12 @@ Service provider: img.pro. [Terms of Service](https://img.pro/terms), [Privacy P
 
 == Changelog ==
 
+= 2.0.1 =
+* Changed: img.pro has new plans. An App's first 100 images need no card. Start holds up to 1,000 images, Growth up to 10,000, and Unlimited has no image limit. An App over its limit keeps every image it has, and those keep loading from img.pro.
+* Changed: The settings page links to img.pro's plans instead of repeating their limits.
+* Fixed: The settings page names your App's plan when it is Start or Growth.
+* Fixed: The notice for a full App no longer suggests a plan img.pro does not sell any more.
+
 = 2.0.0 =
 * New: Bandwidth Saver now runs on img.pro. Connect your own img.pro App with an API key.
 * New: Images are uploaded from your server's disk, so staging, private and local sites work.
@@ -249,6 +255,9 @@ Service provider: img.pro. [Terms of Service](https://img.pro/terms), [Privacy P
 * Improved: Unlimited bandwidth for paid tier
 
 == Upgrade Notice ==
+
+= 2.0.1 =
+img.pro has new plans. This version shows them, and names your App's plan correctly on the settings page.
 
 = 2.0.0 =
 Major change: the managed CDN and self-hosted mode are gone. Bandwidth Saver now uses your own img.pro App. After updating, images load from your server until you connect an img.pro API key. If you use a page cache, clear it after updating.

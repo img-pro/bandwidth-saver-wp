@@ -271,7 +271,7 @@ class ImgPro_CDN_Admin {
                 '<p>' . esc_html__('Bandwidth Saver serves the images on your pages from your own img.pro App, so they load from img.pro\'s global network instead of your server. Your original files stay on your server.', 'bandwidth-saver') . '</p>' .
                 '<p>' . esc_html__('An image is copied to your App the first time a page shows it. Until its copy is ready, the page loads it from your server. Images no page shows are not copied unless you copy them from the Media Library, so until then they use none of your App\'s images.', 'bandwidth-saver') . '</p>' .
                 '<p>' . esc_html__('Images your posts load from other websites, such as an earlier domain of this site or an image inserted from a URL, are copied the same way: img.pro fetches each one from its address the first time a page shows it. The Images from other websites setting on this screen turns this off.', 'bandwidth-saver') . '</p>' .
-                '<p>' . esc_html__('WordPress stores each image as several files, its full size and each thumbnail size, and each file is one image in your App. Free stores up to 5,000 images, Pro up to 50,000, and Unlimited has no limits. Sites connected to the same App share it.', 'bandwidth-saver') . '</p>',
+                '<p>' . esc_html__('WordPress stores each image as several files, its full size and each thumbnail size, and each file is one image in your App. A photo on your pages usually uses 4 to 6 of them. The App\'s plan sets how many images it can store, and sites connected to the same App share that limit.', 'bandwidth-saver') . '</p>',
         ]);
 
         $strong = ['strong' => []];
@@ -291,6 +291,7 @@ class ImgPro_CDN_Admin {
         $screen->set_help_sidebar(
             '<p><strong>' . esc_html__('For more information:', 'bandwidth-saver') . '</strong></p>' .
             '<p><a href="' . esc_url(ImgPro_CDN_Settings::DASHBOARD_URL) . '">' . esc_html__('Your img.pro Apps', 'bandwidth-saver') . '</a></p>' .
+            '<p><a href="' . esc_url(ImgPro_CDN_Settings::PRICING_URL) . '">' . esc_html__('img.pro plans', 'bandwidth-saver') . '</a></p>' .
             '<p><a href="https://wordpress.org/support/plugin/bandwidth-saver/">' . esc_html__('Support forums', 'bandwidth-saver') . '</a></p>'
         );
     }
@@ -351,7 +352,7 @@ class ImgPro_CDN_Admin {
     }
 
     /**
-     * "1,234 of 5,000" style text for the App's image count
+     * "1,234 of 10,000" style text for the App's image count
      *
      * @since 2.0.0
      * @param array|null $usage Usage object.
@@ -370,7 +371,30 @@ class ImgPro_CDN_Admin {
     }
 
     /**
+     * Name of an img.pro plan
+     *
+     * @since 2.0.1
+     * @param array|null $usage Usage object.
+     * @return string Empty for a plan this version does not know, or no usage.
+     */
+    private static function get_plan_name($usage) {
+        $names = [
+            'free'      => __('Free', 'bandwidth-saver'),
+            'start'     => __('Start', 'bandwidth-saver'),
+            'growth'    => __('Growth', 'bandwidth-saver'),
+            'unlimited' => __('Unlimited', 'bandwidth-saver'),
+        ];
+        $plan = is_array($usage) ? (string) ($usage['plan'] ?? '') : '';
+
+        return $names[$plan] ?? '';
+    }
+
+    /**
      * Why copying is paused
+     *
+     * The message for a full App names the plan it is on, never the ones
+     * above it: img.pro may change what it sells, and its Billing page shows
+     * the plans that have room.
      *
      * @since 2.0.0
      * @param string     $reason PAUSE_* constant.
@@ -389,29 +413,20 @@ class ImgPro_CDN_Admin {
             return sprintf(__('Your App was at its plan\'s limit when Bandwidth Saver last copied an image, and it has room again. Click %s to copy again.', 'bandwidth-saver'), __('Try again now', 'bandwidth-saver'));
         }
         if (ImgPro_CDN_Settings::PAUSE_QUOTA === $reason) {
-            $plan  = is_array($usage) ? (string) ($usage['plan'] ?? '') : '';
+            $plan  = self::get_plan_name($usage);
             $limit = self::get_image_counts($usage)['limit'];
-            $limit = null === $limit ? '' : number_format_i18n($limit);
 
-            if ('free' === $plan && '' !== $limit && $short) {
-                /* translators: %s: The plan's image limit. */
-                return sprintf(__('Your App is at the Free limit of %s images, so new images keep loading from their original address. The App\'s owner can upgrade it to Pro in Billing on img.pro.', 'bandwidth-saver'), $limit);
+            if ('' !== $plan && null !== $limit && $short) {
+                /* translators: 1: Name of the App's plan, 2: The plan's image limit. */
+                return sprintf(__('Your App is at the %1$s limit of %2$s images, so new images keep loading from their original address. The App\'s Owner or an Admin can upgrade it in Billing on img.pro.', 'bandwidth-saver'), $plan, number_format_i18n($limit));
             }
-            if ('free' === $plan && '' !== $limit) {
-                /* translators: %s: The plan's image limit. */
-                return sprintf(__('Your App is at the Free limit of %s images. Images already on img.pro keep loading from it, and new ones keep loading from their original address. The App\'s owner can upgrade it to Pro in Billing on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too. Copying starts again on its own once the App has room.', 'bandwidth-saver'), $limit);
-            }
-            if ('pro' === $plan && '' !== $limit && $short) {
-                /* translators: %s: The plan's image limit. */
-                return sprintf(__('Your App is at the Pro limit of %s images, so new images keep loading from their original address. The App\'s owner can upgrade it to Unlimited in Billing on img.pro.', 'bandwidth-saver'), $limit);
-            }
-            if ('pro' === $plan && '' !== $limit) {
-                /* translators: %s: The plan's image limit. */
-                return sprintf(__('Your App is at the Pro limit of %s images. Images already on img.pro keep loading from it, and new ones keep loading from their original address. The App\'s owner can upgrade it to Unlimited in Billing on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too. Copying starts again on its own once the App has room.', 'bandwidth-saver'), $limit);
+            if ('' !== $plan && null !== $limit) {
+                /* translators: 1: Name of the App's plan, 2: The plan's image limit. */
+                return sprintf(__('Your App is at the %1$s limit of %2$s images. Images already on img.pro keep loading from it, and new ones keep loading from their original address. The App\'s Owner or an Admin can upgrade it in Billing on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too. Copying starts again on its own once the App has room.', 'bandwidth-saver'), $plan, number_format_i18n($limit));
             }
             return $short
-                ? __('Your App is at its plan\'s limit of images, so new images keep loading from their original address. The App\'s owner can upgrade it in Billing on img.pro.', 'bandwidth-saver')
-                : __('Your App is at its plan\'s limit of images. Images already on img.pro keep loading from it, and new ones keep loading from their original address. The App\'s owner can upgrade it in Billing on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too. Copying starts again on its own once the App has room.', 'bandwidth-saver');
+                ? __('Your App is at its plan\'s limit of images, so new images keep loading from their original address. The App\'s Owner or an Admin can upgrade it in Billing on img.pro.', 'bandwidth-saver')
+                : __('Your App is at its plan\'s limit of images. Images already on img.pro keep loading from it, and new ones keep loading from their original address. The App\'s Owner or an Admin can upgrade it in Billing on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too. Copying starts again on its own once the App has room.', 'bandwidth-saver');
         }
 
         // img.pro's own words where it has them: a block names no actor and
@@ -566,7 +581,7 @@ class ImgPro_CDN_Admin {
                     <?php
                     printf(
                         /* translators: %s: Link to the img.pro dashboard. */
-                        esc_html__('Sign in at %s and create an App. The Free plan works.', 'bandwidth-saver'),
+                        esc_html__('Sign in at %s and create an App. Its first 100 images need no card.', 'bandwidth-saver'),
                         '<a href="' . esc_url(ImgPro_CDN_Settings::DASHBOARD_URL) . '">img.pro</a>'
                     );
                     ?>
@@ -581,7 +596,7 @@ class ImgPro_CDN_Admin {
                     <th scope="row"><label for="imgpro-api-key"><?php esc_html_e('API key', 'bandwidth-saver'); ?></label></th>
                     <td>
                         <input type="password" id="imgpro-api-key" class="regular-text code" placeholder="img_sk_live_…" spellcheck="false" autocomplete="off" aria-describedby="imgpro-api-key-description" required>
-                        <p class="description" id="imgpro-api-key-description"><?php esc_html_e('WordPress stores each image as several files, its full size and each thumbnail size, and each file is one image in your App. Free stores up to 5,000 images, Pro up to 50,000, and Unlimited has no limits.', 'bandwidth-saver'); ?></p>
+                        <p class="description" id="imgpro-api-key-description"><?php esc_html_e('WordPress stores each image as several files, its full size and each thumbnail size, and each file is one image in your App. That makes 100 images about 20 photos.', 'bandwidth-saver'); ?> <a href="<?php echo esc_url(ImgPro_CDN_Settings::PRICING_URL); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('See img.pro\'s plans', 'bandwidth-saver'); ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', 'bandwidth-saver'); ?></span></a></p>
                         <div id="imgpro-connect-error" class="notice notice-error inline hidden"><p></p></div>
                     </td>
                 </tr>
@@ -973,21 +988,15 @@ class ImgPro_CDN_Admin {
      * @return void
      */
     private function render_usage($usage, $status, $removing) {
-        $plans = [
-            'free'      => __('Free', 'bandwidth-saver'),
-            'pro'       => __('Pro', 'bandwidth-saver'),
-            'unlimited' => __('Unlimited', 'bandwidth-saver'),
-        ];
-        $plan   = is_array($usage) && isset($usage['plan']) ? (string) $usage['plan'] : '';
         $counts = self::get_image_counts($usage);
         ?>
         <h2 class="title"><?php esc_html_e('Your img.pro App', 'bandwidth-saver'); ?></h2>
         <table class="form-table imgpro-counts" role="presentation">
-            <?php if ('' !== $plan) : ?>
+            <?php if (!empty($usage['plan'])) : ?>
                 <tr>
                     <th scope="row"><?php esc_html_e('Plan', 'bandwidth-saver'); ?></th>
                     <?php /* A plan this version does not know yet is a paid one; never print the raw key */ ?>
-                    <td><p><?php echo esc_html($plans[$plan] ?? __('Paid plan', 'bandwidth-saver')); ?></p></td>
+                    <td><p><?php echo esc_html(self::get_plan_name($usage) ?: __('Paid plan', 'bandwidth-saver')); ?></p></td>
                 </tr>
             <?php endif; ?>
             <tr>
