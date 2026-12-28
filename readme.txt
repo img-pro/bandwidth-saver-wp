@@ -2,7 +2,7 @@
 Contributors: imgpro
 Tags: image cdn, cdn, images, core web vitals, page speed
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 2.0.1
 License: GPLv2 or later
@@ -202,6 +202,7 @@ Service provider: img.pro. [Terms of Service](https://img.pro/terms), [Privacy P
 * Changed: The settings page links to img.pro's plans instead of repeating their limits.
 * Fixed: The settings page names your App's plan when it is Start or Growth.
 * Fixed: The notice for a full App no longer suggests a plan img.pro does not sell any more.
+* Tested with WordPress 7.2.
 
 = 2.0.0 =
 * New: Bandwidth Saver now runs on img.pro. Connect your own img.pro App with an API key.
