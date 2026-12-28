@@ -69,7 +69,7 @@ msgid "This key cannot upload images. Create a key with Read and Write permissio
 msgstr ""
 
 #: includes/class-imgpro-cdn-admin-ajax.php:157
-msgid "This App is paused or unavailable on img.pro, and its API keys stop working while it is. Check the App's Overview on img.pro, or use a key from another App."
+msgid "This App is paused or unavailable on img.pro, and its API keys stop working while it is. Open the App on img.pro to see which, or use a key from another App."
 msgstr ""
 
 #: includes/class-imgpro-cdn-admin-ajax.php:160
@@ -312,7 +312,7 @@ msgstr ""
 #. translators: %s: Label of the Try again now button.
 #: includes/class-imgpro-cdn-admin.php:447
 #, php-format
-msgid "Your img.pro App is paused or unavailable, and its API keys stop working while it is. Check the App's Overview on img.pro, and once the App is active again, click %s."
+msgid "Your img.pro App is paused or unavailable, and its API keys stop working while it is. Open the App on img.pro to see which, and once it is active again, click %s."
 msgstr ""
 
 #: includes/class-imgpro-cdn-admin.php:449

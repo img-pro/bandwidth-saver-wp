@@ -444,7 +444,7 @@ class ImgPro_CDN_Admin {
             $messages = [
                 ImgPro_CDN_Settings::PAUSE_AUTH     => __('img.pro did not accept your API key, or the key cannot upload. Paste a key with Read and Write permission below.', 'bandwidth-saver'),
                 /* translators: %s: Label of the Try again now button. */
-                ImgPro_CDN_Settings::PAUSE_APP      => sprintf(__('Your img.pro App is paused or unavailable, and its API keys stop working while it is. Check the App\'s Overview on img.pro, and once the App is active again, click %s.', 'bandwidth-saver'), __('Try again now', 'bandwidth-saver')),
+                ImgPro_CDN_Settings::PAUSE_APP      => sprintf(__('Your img.pro App is paused or unavailable, and its API keys stop working while it is. Open the App on img.pro to see which, and once it is active again, click %s.', 'bandwidth-saver'), __('Try again now', 'bandwidth-saver')),
                 ImgPro_CDN_Settings::PAUSE_BLOCKED  => __('This App is unavailable right now. Write to support@img.pro.', 'bandwidth-saver'),
                 ImgPro_CDN_Settings::PAUSE_DELETING => __('This App\'s images are being deleted on img.pro, so it takes no new ones. Connect a key from another App below.', 'bandwidth-saver'),
             ];
