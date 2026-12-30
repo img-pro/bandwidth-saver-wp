@@ -957,7 +957,8 @@ class ImgPro_CDN_Media {
         $content .= '<li>' . wp_kses(__('<strong>Not an image</strong> means a document, video, audio or other file. These always load from your server.', 'bandwidth-saver'), ['strong' => []]) . '</li>';
         $content .= '<li>' . wp_kses(__('<strong>Files not found</strong> means WordPress has no file recorded for the image in the uploads folder, so Bandwidth Saver cannot copy it. The image loads from its original address.', 'bandwidth-saver'), ['strong' => []]) . '</li>';
         $content .= '</ul>';
-        $content .= '<p>' . wp_kses(__('<strong>Copy to img.pro</strong> copies every size of an image now instead of waiting for a page. To copy several images, select them in list view and choose Copy to img.pro from Bulk actions. This includes sizes no page shows, and each size img.pro makes uses one transformation of the month.', 'bandwidth-saver'), ['strong' => []]) . '</p>';
+        $content .= '<p>' . wp_kses(__('<strong>Copy to img.pro</strong> copies every size of an image now instead of waiting for a page. To copy several images, select them in list view and choose Copy to img.pro from Bulk actions. This includes sizes no page shows. Each size uses one transformation of the month if img.pro makes it, or one image of your App if it is copied.', 'bandwidth-saver'), ['strong' => []]) . '</p>';
+        // Not looked up: a help tab must not hold up this page with a request to img.pro
         $content .= '<p>' . esc_html(ImgPro_CDN_Admin::sizes_text(null)) . '</p>';
         $content .= '<p>' . wp_kses(__('Bandwidth Saver changes images in post content, widgets, featured images and images output with wp_get_attachment_image(). For an image whose URL a theme or plugin reads directly, such as theme CSS or a social sharing image, copy it and use <strong>Copy img.pro URL</strong> in its details.', 'bandwidth-saver'), ['strong' => []]) . '</p>';
 

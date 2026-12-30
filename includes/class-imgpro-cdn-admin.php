@@ -439,15 +439,21 @@ class ImgPro_CDN_Admin {
     /**
      * How the sizes WordPress makes count in the App
      *
+     * It depends on whether the App has transformations, so an App that is
+     * not known yet, or cannot be asked right now, gets both answers.
+     *
      * @since 2.1.0
      * @param array|null $usage Usage object, or null when it is not known.
      * @return string
      */
     public static function sizes_text($usage) {
-        if (is_array($usage) && ImgPro_CDN_Sync::SIZES_NONE === ImgPro_CDN_Sync::sizes_state($usage)) {
+        if (!is_array($usage)) {
+            return __('WordPress stores each image in several sizes. If your App has transformations, a JPEG or WebP photo is one image, and each smaller size img.pro makes of it is one transformation. In an App without them, such as a free one, each size a page shows is one image. Cropped sizes, and every size of a PNG, GIF, AVIF or lossless WebP, are always one image each.', 'bandwidth-saver');
+        }
+        if (ImgPro_CDN_Sync::SIZES_NONE === ImgPro_CDN_Sync::sizes_state($usage)) {
             return __('WordPress stores each image in several sizes. Each size a page shows is copied as a file of its own, and is one image in your App.', 'bandwidth-saver');
         }
-        return __('WordPress stores each image in several sizes. A JPEG or WebP photo is copied once, at its full size, and img.pro makes its smaller sizes from that copy as pages show them: the photo is one image in your App, and each size img.pro makes is one transformation. Cropped sizes, and every size of a PNG, GIF or AVIF, are copied as they are, one image each.', 'bandwidth-saver');
+        return __('WordPress stores each image in several sizes. A JPEG or WebP photo is copied once, at its full size, and img.pro makes its smaller sizes from that copy as pages show them: the photo is one image in your App, and each size img.pro makes is one transformation. Cropped sizes, and every size of a PNG, GIF, AVIF or lossless WebP, are copied as they are, one image each.', 'bandwidth-saver');
     }
 
     /**
@@ -974,7 +980,7 @@ class ImgPro_CDN_Admin {
                     <th scope="row"><label for="imgpro-api-key"><?php esc_html_e('API key', 'bandwidth-saver'); ?></label></th>
                     <td>
                         <input type="password" id="imgpro-api-key" class="regular-text code" placeholder="img_sk_live_…" spellcheck="false" autocomplete="off" aria-describedby="imgpro-api-key-description" required>
-                        <p class="description" id="imgpro-api-key-description"><?php esc_html_e('A JPEG or WebP photo is one image in your App, and img.pro makes its smaller sizes. Cropped sizes, and every size of a PNG, GIF or AVIF, are one image each.', 'bandwidth-saver'); ?> <a href="<?php echo esc_url(ImgPro_CDN_Settings::PRICING_URL); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('See img.pro\'s plans', 'bandwidth-saver'); ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', 'bandwidth-saver'); ?></span></a></p>
+                        <p class="description" id="imgpro-api-key-description"><?php esc_html_e('On a paid plan, a JPEG or WebP photo is one image in your App, and img.pro makes its smaller sizes. On Free, each size a page shows is one image.', 'bandwidth-saver'); ?> <a href="<?php echo esc_url(ImgPro_CDN_Settings::PRICING_URL); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('See img.pro\'s plans', 'bandwidth-saver'); ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', 'bandwidth-saver'); ?></span></a></p>
                         <div id="imgpro-connect-error" class="notice notice-error inline hidden"><p></p></div>
                     </td>
                 </tr>

@@ -2063,7 +2063,10 @@ class ImgPro_CDN_Sync {
                 if (false === $made) {
                     return $this->stopped_result();
                 }
-                if (null === $made && (self::SIZES_NONE === $this->sizes_state || (int) self::get_state(true)['sizes_failing_since'] > 0)) {
+                // Within the first day of an outage, a size that was asked for
+                // waits instead (see put_off()), so a null is about the file
+                $since = (int) self::get_state(true)['sizes_failing_since'];
+                if (null === $made && (self::SIZES_NONE === $this->sizes_state || ($since > 0 && $since < time() - DAY_IN_SECONDS))) {
                     // Not img.pro's answer: it was not asked, or not reached.
                     // The next run goes on with the next size, so that one
                     // that always fails does not keep the others from it.

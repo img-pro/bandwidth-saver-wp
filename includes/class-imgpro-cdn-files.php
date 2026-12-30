@@ -892,19 +892,24 @@ class ImgPro_CDN_Files {
     }
 
     /**
-     * Whether a WebP file is animated
+     * Whether a WebP file is animated or lossless, so no photo
      *
-     * An animated WebP has an extended header (VP8X) whose flags say so.
+     * An animated one has an extended header (VP8X) whose flags say so. A
+     * lossless one (VP8L, core's own test in wp_get_webp_info()) is mostly a
+     * logo or a screenshot, whose sizes WordPress keeps lossless too. img.pro
+     * compresses the sizes it makes like a photo's, which smudges such edges.
      *
      * @since 2.1.0
      * @param string $path Absolute path.
      * @return bool
      */
-    private static function is_animated_webp($path) {
+    private static function is_graphic_webp($path) {
         $head = is_readable($path) ? file_get_contents($path, false, null, 0, 21) : false;
-        return is_string($head) && 21 === strlen($head)
-            && 'RIFF' === substr($head, 0, 4) && 'WEBPVP8X' === substr($head, 8, 8)
-            && 0 !== (ord($head[20]) & 0x02);
+        if (!is_string($head) || 21 !== strlen($head) || 'RIFF' !== substr($head, 0, 4)) {
+            return false;
+        }
+        $type = substr($head, 8, 8);
+        return 'WEBPVP8L' === $type || ('WEBPVP8X' === $type && 0 !== (ord($head[20]) & 0x02));
     }
 
     /**
@@ -920,8 +925,8 @@ class ImgPro_CDN_Files {
      *   size, since WordPress makes sizes from the original;
      * - a picture whose rotation is still only a note in its file, since
      *   img.pro turns it upright and WordPress's sizes may not be;
-     * - PNG, GIF and AVIF, animated pictures, and a size in another format
-     *   than the full size.
+     * - PNG, GIF and AVIF, animated pictures, lossless WebP, and a size in
+     *   another format than the full size.
      *
      * A plugin may also have changed the size's file: see same_picture().
      *
@@ -968,7 +973,7 @@ class ImgPro_CDN_Files {
         if ($width < 1 || $height < 1
             || $width > min(self::MAX_SIZE_PIXELS, (int) $metadata['width']) || $height > min(self::MAX_SIZE_PIXELS, (int) $metadata['height'])
             || !wp_image_matches_ratio((int) $metadata['width'], (int) $metadata['height'], $width, $height)
-            || ('webp' === $format && self::is_animated_webp(self::get_basedir() . '/' . $main))) {
+            || ('webp' === $format && self::is_graphic_webp(self::get_basedir() . '/' . $main))) {
             return null;
         }
 
@@ -1142,7 +1147,8 @@ class ImgPro_CDN_Files {
      * Address of a size img.pro makes from a copy
      *
      * One parameter, so the address has no "&", which some themes' CSS and
-     * core's Cover block print encoded. The height follows from the width.
+     * core's Cover block print encoded. The height follows from the width,
+     * and the quality is img.pro's own.
      *
      * @since 2.1.0
      * @param string $url   img.pro URL of the full size's copy.
@@ -1158,7 +1164,9 @@ class ImgPro_CDN_Files {
      *
      * Many lightboxes tell that a link opens an image by the extension it
      * ends in, which a size img.pro makes hides behind its width. A fragment
-     * brings it back; browsers never send it, so it is the same picture.
+     * brings it back; browsers never send it, so it is the same picture. It
+     * reads "#image.jpg" and not "#.jpg", which is no selector: scripts that
+     * look up what a link's "#" points to would stop at it with an error.
      *
      * @since 2.1.0
      * @param string $url img.pro URL.
@@ -1166,7 +1174,7 @@ class ImgPro_CDN_Files {
      */
     public static function link_url($url) {
         $extension = self::is_size_url($url) ? pathinfo((string) wp_parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION) : '';
-        return '' === $extension ? $url : $url . '#.' . $extension;
+        return '' === $extension ? $url : $url . '#image.' . $extension;
     }
 
     /**

@@ -365,9 +365,10 @@ class ImgPro_CDN_Rewriter {
             return $url;
         }
 
-        // A theme prints it anywhere, also as a link to the image
+        // Intentional: not link_url(). A theme prints this anywhere, also in
+        // a share link, which would lose whatever follows a fragment
         $map = $this->lookup([$url]);
-        return isset($map[$url]) ? ImgPro_CDN_Files::link_url($map[$url]) : $url;
+        return isset($map[$url]) ? $map[$url] : $url;
     }
 
     /**
