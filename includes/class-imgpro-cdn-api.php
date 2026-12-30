@@ -182,6 +182,47 @@ class ImgPro_CDN_API {
     }
 
     /**
+     * Have img.pro make a size of a photo it already keeps
+     *
+     * A size is the photo's own address with a width. img.pro makes it the
+     * first time that address is asked for, counts it as one transformation
+     * and keeps it, so pages load a finished picture. The size is read here
+     * to check that it is the one WordPress made, before any page uses it.
+     *
+     * @since 2.1.0
+     * @param string $url Address of the size (see ImgPro_CDN_Files::size_url()).
+     * @return int[]|WP_Error Width and height of the picture. An error carries
+     *                        the HTTP status, 0 when there was no answer.
+     */
+    public function make_size($url) {
+        $response = wp_remote_get($url, [
+            'timeout'     => 20,
+            'redirection' => 0,
+            'user-agent'  => $this->get_user_agent(),
+        ]);
+
+        if (is_wp_error($response)) {
+            // Keeps the code: http_request_not_executed is this site's own refusal
+            $error = new WP_Error($response->get_error_code(), $response->get_error_message(), ['status' => 0]);
+        } else {
+            $status = (int) wp_remote_retrieve_response_code($response);
+            $size   = 200 === $status ? getimagesizefromstring(wp_remote_retrieve_body($response)) : false;
+            if ($size) {
+                return [(int) $size[0], (int) $size[1]];
+            }
+            $error = new WP_Error(
+                'http_' . $status,
+                /* translators: %d: HTTP status code */
+                sprintf(__('img.pro returned HTTP %d.', 'bandwidth-saver'), $status),
+                ['status' => $status]
+            );
+        }
+
+        do_action('imgpro_cdn_api_error', $error, $url);
+        return $error;
+    }
+
+    /**
      * List images carrying the given labels
      *
      * @param array       $labels Label filters (key => value).

@@ -79,11 +79,6 @@
         });
     }
 
-    // Mirrors ImgPro_CDN_Admin::can_resume()
-    function canResume(status) {
-        return (status.phase === 'paused' && ['auth', 'deleting'].indexOf(status.pause_reason) === -1) || status.phase === 'waiting';
-    }
-
     function render(payload) {
         if (!payload || !payload.connected) {
             window.location.reload();
@@ -110,15 +105,24 @@
         });
         setText('imgpro-usage-images', payload.images);
         setText('imgpro-usage-new-images', payload.new_images);
+        setText('imgpro-usage-transforms', payload.transforms);
 
         setHidden($('imgpro-row-deleting'), !status.deleting);
         setHidden($('imgpro-row-remote'), !status.remote);
+        setHidden($('imgpro-row-waiting'), !status.waiting);
         // Without an answer from img.pro the last number stays, as above
         if (payload.new_images) {
             setHidden($('imgpro-row-new-images'), false);
         }
+        if (payload.transforms) {
+            setHidden($('imgpro-row-transforms'), false);
+            setText('imgpro-transforms-message', payload.transforms_message);
+            setHidden($('imgpro-transforms-notice'), !payload.transforms_message);
+        }
+        setText('imgpro-unreachable-message', payload.unreachable_message || '');
+        setHidden($('imgpro-unreachable-notice'), !payload.unreachable_message);
         setHidden($('imgpro-retry'), !status.failed);
-        setHidden($('imgpro-resume'), !canResume(status));
+        setHidden($('imgpro-resume'), !payload.can_resume);
 
         // Announce what the worker does, not every count it passes
         if (status.phase !== phase) {

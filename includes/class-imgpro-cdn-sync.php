@@ -79,6 +79,28 @@ class ImgPro_CDN_Sync {
     const MAX_ATTEMPTS = 5;
 
     /**
+     * Times img.pro is asked for a size before the file is uploaded instead
+     *
+     * @var int
+     */
+    const SIZE_ATTEMPTS = 3;
+
+    /**
+     * Seconds before sizes that could not be had are asked for again
+     *
+     * @var int
+     */
+    const SIZES_RETRY = 15 * MINUTE_IN_SECONDS;
+
+    /**
+     * What img.pro's sizes are for this App now (see sizes_state()): the App
+     * has no transformations, it has some left, or it used up the month's
+     */
+    const SIZES_NONE = 'none';
+    const SIZES_OPEN = 'open';
+    const SIZES_USED = 'used';
+
+    /**
      * Server errors in a row, with no upload succeeding in between, after
      * which uploads are taken to be failing in general and the run backs off
      *
@@ -225,6 +247,37 @@ class ImgPro_CDN_Sync {
      * @var int[]
      */
     private $deletions_tried = [];
+
+    /**
+     * Files tried in this run's upload step, by row ID
+     *
+     * Each is tried once per run: files that stay pending (a retry for a
+     * later run) do not hold up the files behind them.
+     *
+     * @var bool[]
+     */
+    private $tried = [];
+
+    /**
+     * SIZES_* constant as this run last read it, or empty before it did
+     *
+     * @var string
+     */
+    private $sizes_state = '';
+
+    /**
+     * Sizes in a row that img.pro failed to make in this run
+     *
+     * @var int
+     */
+    private $size_failures = 0;
+
+    /**
+     * Whether a file was sent since it was last cleared (see upload_files())
+     *
+     * @var bool
+     */
+    private $sent = false;
 
     /**
      * Whether this run uploads only files copied from the Media Library
@@ -447,6 +500,9 @@ class ImgPro_CDN_Sync {
             $this->stale           = false;
             $this->deletions_tried = [];
             $this->priority_only   = (bool) $priority_only;
+            $this->tried           = [];
+            $this->sizes_state     = '';
+            $this->size_failures   = 0;
             $this->deleted         = 0;
 
             if ('' === $this->run_key) {
@@ -481,6 +537,11 @@ class ImgPro_CDN_Sync {
             }
 
             if (!$this->settings->can_sync()) {
+                // An App that takes no new images still gets the sizes of
+                // the photos it has: those are no new images
+                if (ImgPro_CDN_Settings::PAUSE_QUOTA === $this->settings->get('pause_reason') && !empty($state['adopt_done'])) {
+                    return $this->pending_sizes_step($api, $deadline);
+                }
                 return ['more' => false];
             }
 
@@ -508,6 +569,10 @@ class ImgPro_CDN_Sync {
             // first, so their replacements do not count against the App's
             // image limit twice
             if (!$this->delete_step($api, $deadline)) {
+                return $this->stopped_result();
+            }
+
+            if (!$this->release_waiting_sizes($api)) {
                 return $this->stopped_result();
             }
 
@@ -638,6 +703,30 @@ class ImgPro_CDN_Sync {
     }
 
     /**
+     * Whether img.pro makes sizes for the App, going by a usage response
+     *
+     * A size img.pro makes counts as one transformation of the App's month.
+     * Whether it takes one more is img.pro's own answer, as for new images
+     * (see can_add_more()). An App that has none at all, on its plan or by an
+     * add-on, gets its sizes uploaded; one that used up the month's waits
+     * for the next, or for its team to raise its spending limit.
+     *
+     * @since 2.1.0
+     * @param array|null $usage Usage object.
+     * @return string SIZES_* constant; SIZES_NONE for an answer that does not say.
+     */
+    public static function sizes_state($usage) {
+        $line = is_array($usage) ? ($usage['month']['transforms'] ?? null) : null;
+        if (!is_array($line)) {
+            return self::SIZES_NONE;
+        }
+        if (true === ($line['room'] ?? null)) {
+            return self::SIZES_OPEN;
+        }
+        return (int) ($line['included'] ?? 0) > 0 || !empty($line['add_on']) ? self::SIZES_USED : self::SIZES_NONE;
+    }
+
+    /**
      * Whether img.pro refused an image at a limit within the last minute
      *
      * The settings page resumes copying when it loads and the App has room,
@@ -722,6 +811,129 @@ class ImgPro_CDN_Sync {
         }
         self::save_state(array_merge($state, $changes));
         return true;
+    }
+
+    /**
+     * Whether img.pro makes sizes for the App now, read once per run
+     *
+     * @param ImgPro_CDN_API $api   API client.
+     * @param bool           $again Ask again, after img.pro refused a size.
+     * @return string|null SIZES_* constant; null when img.pro did not say,
+     *                     which stops the run (it backed off or paused).
+     */
+    private function read_sizes_state($api, $again = false) {
+        if ('' !== $this->sizes_state && !$again) {
+            return $this->sizes_state;
+        }
+        if (self::sizes_blocked()) {
+            $sizes = self::SIZES_NONE;
+        } else {
+            $usage = $api->get_usage();
+            if (is_wp_error($usage)) {
+                $this->handle_error($usage);
+                return null;
+            }
+            set_transient(ImgPro_CDN_Admin::USAGE_TRANSIENT, $usage, MINUTE_IN_SECONDS);
+            $sizes = self::sizes_state($usage);
+        }
+
+        // Only while img.pro may make sizes does it matter for how long they
+        // could not be reached: in a month that is used up they wait anyway
+        if (self::SIZES_OPEN !== $sizes && (int) self::get_state()['sizes_failing_since'] > 0
+            && !$this->update_state(['sizes_failing_since' => 0])) {
+            return null;
+        }
+        $this->sizes_state = $sizes;
+        return $sizes;
+    }
+
+    /**
+     * Whether this site's settings keep WordPress from src.img.pro
+     *
+     * See WP_HTTP_BLOCK_EXTERNAL. Waiting does not change that, so every
+     * size is uploaded, as for an App without transformations.
+     *
+     * @since 2.1.0
+     * @return bool
+     */
+    public static function sizes_blocked() {
+        return (bool) (new WP_Http())->block_request('https://src.img.pro/');
+    }
+
+    /**
+     * Note that img.pro answered for a size
+     *
+     * Also a refusal is an answer. Sizes put off while it could not be
+     * reached are next.
+     *
+     * @since 2.1.0
+     * @return bool False when the connection changed or the state was not saved.
+     */
+    private function sizes_reached() {
+        $this->size_failures = 0;
+        $state = $this->current_state();
+        if (null === $state) {
+            return false;
+        }
+        if ($state['sizes_failing_since']) {
+            if (!$this->update_state(['sizes_failing_since' => 0])) {
+                return false;
+            }
+            ImgPro_CDN_Files::release_waiting();
+        }
+        return true;
+    }
+
+    /**
+     * Queue the sizes that wait, once img.pro may make them
+     *
+     * A new month starts, or the App's team makes room on img.pro. Asked
+     * now and then, like a pause at a limit.
+     *
+     * @param ImgPro_CDN_API $api API client.
+     * @return bool False when the run has to stop.
+     */
+    private function release_waiting_sizes($api) {
+        $state = $this->current_state();
+        if (null === $state) {
+            return false;
+        }
+        if (0 === ImgPro_CDN_Files::get_counts()[ImgPro_CDN_Files::STATUS_WAITING]) {
+            // Nothing is left to try whether sizes can be reached again. An
+            // outage that did not last its day is over then, or a single
+            // failure days from now would count as its second day.
+            $since = (int) $state['sizes_failing_since'];
+            return 0 === $since || (int) $state['sizes_failed_at'] - $since >= DAY_IN_SECONDS
+                || $this->update_state(['sizes_failing_since' => 0]);
+        }
+        if ((int) $state['sizes_checked_at'] > time() - self::SIZES_RETRY) {
+            return true;
+        }
+        if (!$this->update_state(['sizes_checked_at' => time()])) {
+            return false;
+        }
+        $sizes = $this->read_sizes_state($api);
+        if (null === $sizes) {
+            return false;
+        }
+        self::release_sizes($sizes);
+        return true;
+    }
+
+    /**
+     * Queue the sizes that wait, unless the month is still used up
+     *
+     * Where they could not be reached, one goes first to try it.
+     *
+     * @since 2.1.0
+     * @param string $sizes SIZES_* constant.
+     * @return int Sizes queued.
+     */
+    public static function release_sizes($sizes) {
+        if (self::SIZES_USED === $sizes) {
+            return 0;
+        }
+        return ImgPro_CDN_Files::release_waiting((int) self::get_state(true)['sizes_failing_since'] > time() - DAY_IN_SECONDS);
     }
 
     /**
@@ -879,7 +1091,7 @@ class ImgPro_CDN_Sync {
             return false;
         }
 
-        $lost    = 0;
+        $lost    = ImgPro_CDN_Files::reset_orphan_sizes();
         $checked = [];
         while (count($checked) < self::CONFIRM_PER_HOUR && microtime(true) < $deadline) {
             $rows = ImgPro_CDN_Files::get_unconfirmed(50, $checked);
@@ -1253,7 +1465,7 @@ class ImgPro_CDN_Sync {
 
         // Not copied yet; for an image from another website also a failed
         // import, whose website may be gone while the earlier copy works
-        $not_copied = in_array($row->status, [ImgPro_CDN_Files::STATUS_PENDING, ImgPro_CDN_Files::STATUS_IDLE], true)
+        $not_copied = in_array($row->status, [ImgPro_CDN_Files::STATUS_PENDING, ImgPro_CDN_Files::STATUS_IDLE, ImgPro_CDN_Files::STATUS_WAITING], true)
             || (!empty($row->remote) && ImgPro_CDN_Files::STATUS_FAILED === $row->status);
         if ($not_copied && false !== self::same_content($row, $image)) {
             return null === ImgPro_CDN_Files::mark_synced($row, $image['id'], $image['url']) ? null : true;
@@ -1379,21 +1591,17 @@ class ImgPro_CDN_Sync {
     }
 
     /**
-     * Upload pending files until the deadline or the queue's end
+     * Copy pending files until the deadline or the queue's end
      *
      * @param ImgPro_CDN_API $api      API client.
      * @param float          $deadline Unix time to stop at.
      * @return bool False when an API error, a database error (the step backed off) or a connection change stopped the step.
      */
     private function upload_files($api, $deadline) {
-        $basedir = ImgPro_CDN_Files::get_basedir();
-        $site    = ImgPro_CDN_Settings::get_site_label();
-        $tried   = [];
-
         while (microtime(true) < $deadline) {
-            // Each file is tried once per run: files that stay pending (a
-            // retry for a later run) do not hold up the files behind them.
-            // A requeued file keeps its ID, so it waits for the next run too.
+            // Each file is tried once per run (see $tried). A requeued file
+            // keeps its ID, so it waits for the next run too.
+            $tried = array_keys($this->tried);
             $this->canary_active = false;
             if ($this->canary_wanted) {
                 // See handle_upload_error(). Files that failed as a canary
@@ -1417,7 +1625,10 @@ class ImgPro_CDN_Sync {
                 if (microtime(true) >= $deadline) {
                     return true;
                 }
-                $tried[] = (int) $row->id;
+                // Copied meanwhile, for a size made from it
+                if (isset($this->tried[(int) $row->id])) {
+                    continue;
+                }
 
                 // The admin may have paused, disconnected, connected another
                 // key or started removal while this run was busy
@@ -1428,121 +1639,455 @@ class ImgPro_CDN_Sync {
                     return true;
                 }
 
-                if (!empty($row->remote)) {
-                    // An image from another website: img.pro fetches it from its address.
-                    // Queued before the site stopped copying them: forget it.
-                    if (!$this->settings->get('remote')) {
-                        ImgPro_CDN_Files::delete_rows([(int) $row->id]);
-                        continue;
-                    }
-                    if ((int) $row->attempts >= self::MAX_ATTEMPTS) {
-                        ImgPro_CDN_Files::mark_attempt_failed($row, ImgPro_CDN_Files::reason(ImgPro_CDN_Files::REASON_IMPORT_STALLED), true);
-                        continue;
-                    }
-                    $labels = [
-                        'site'    => $site,
-                        'wp_id'   => '0',
-                        'wp_size' => 'remote',
-                    ];
-                    // wp_url lets a later adopt step find the copy of this address
-                    $metadata = ['wp_url' => (string) $row->file];
-                    if (!ImgPro_CDN_Files::renew_stale_key($row)) {
-                        continue;
-                    }
-                    $key      = 'bs-' . md5($this->run_generation . '|' . $row->id . '|' . (int) $row->retries . '|' . $row->file);
-
-                    ImgPro_CDN_Files::note_attempt($row);
-                    $image = $api->import_url($row->file, $labels, $metadata, $key);
-                } else {
-                    $path = $basedir . '/' . $row->file;
-                    if (!file_exists($path)) {
-                        ImgPro_CDN_Files::mark_skipped($row, ImgPro_CDN_Files::reason(ImgPro_CDN_Files::REASON_MISSING));
-                        continue;
-                    }
-
-                    // Every earlier attempt was cut off before it could fail cleanly
-                    if ((int) $row->attempts >= self::MAX_ATTEMPTS) {
-                        ImgPro_CDN_Files::mark_attempt_failed($row, ImgPro_CDN_Files::reason(ImgPro_CDN_Files::REASON_STALLED), true);
-                        continue;
-                    }
-
-                    // Keep the idempotency key and metadata in step with the file
-                    clearstatcache(true, $path);
-                    $bytes = (int) filesize($path);
-                    $mtime = (int) filemtime($path);
-                    if ($bytes !== (int) $row->file_bytes || $mtime !== (int) $row->file_mtime) {
-                        ImgPro_CDN_Files::update_file_stats($row, $bytes, $mtime);
-                    }
-                    if ($bytes > ImgPro_CDN_API::MAX_FILE_BYTES) {
-                        ImgPro_CDN_Files::mark_skipped($row, ImgPro_CDN_Files::reason(ImgPro_CDN_Files::REASON_TOO_LARGE));
-                        continue;
-                    }
-                    if (!self::has_memory_for($bytes)) {
-                        ImgPro_CDN_Files::mark_attempt_failed($row, ImgPro_CDN_Files::reason(ImgPro_CDN_Files::REASON_MEMORY), true);
-                        continue;
-                    }
-
-                    $labels = [
-                        'site'    => $site,
-                        'wp_id'   => (string) $row->attachment_id,
-                        'wp_size' => ImgPro_CDN_Settings::clean_label((string) $row->size_name),
-                    ];
-                    // wp_md5 lets a later adopt step tell a copy of this file
-                    // from one of an older file of the same name and size
-                    $metadata = [
-                        'wp_file'  => (string) $row->file,
-                        'wp_bytes' => (string) $row->file_bytes,
-                        'wp_md5'   => is_readable($path) ? (string) md5_file($path) : '',
-                    ];
-                    // A file sent again from scratch counts a retry, for a new key (see ImgPro_CDN_Files::requeue())
-                    if (!ImgPro_CDN_Files::renew_stale_key($row)) {
-                        continue;
-                    }
-                    $key = 'bs-' . md5($this->run_generation . '|' . $row->id . '|' . (int) $row->retries . '|' . $row->file . '|' . $row->file_bytes . '|' . $row->file_mtime);
-
-                    ImgPro_CDN_Files::note_attempt($row);
-                    $image = $api->upload_file($path, $labels, $metadata, $key);
-                }
-
-                if (is_wp_error($image)) {
-                    if (!$this->handle_upload_error($api, $row, $image)) {
-                        return false;
-                    }
-                    if ($this->canary_wanted) {
-                        // Fetch the canary next
-                        break;
-                    }
-                    continue;
-                }
-
-                if (empty($image['id']) || empty($image['url'])) {
-                    ImgPro_CDN_Files::mark_attempt_failed($row, ImgPro_CDN_Files::reason(ImgPro_CDN_Files::REASON_UNEXPECTED), false, self::MAX_ATTEMPTS);
-                    continue;
-                }
-
-                // Null: the database refused to record the copy. When the
-                // row is still queued, the next run's upload sends the same
-                // key and gets this image back; when it was retired meanwhile
-                // and the deletion could not be queued, the copy stays in the
-                // App unnamed. Either way, wait before uploading more.
-                if (null === ImgPro_CDN_Files::mark_synced($row, $image['id'], $image['url'])) {
-                    $this->back_off_for_database();
+                $this->sent = false;
+                if (!$this->copy_file($api, $row)) {
                     return false;
                 }
-
-                // Uploads work: earlier server errors were those files' own
-                $this->service_failures    = 0;
-                $this->service_error       = null;
-                $this->failing_attachments = [];
-                $this->canaries_failed     = 0;
-                if (!$this->uploaded) {
-                    $this->uploaded = true;
-                    $this->clear_back_off(true);
+                if ($this->canary_active && !$this->sent) {
+                    // A size img.pro made, say: it tells nothing of uploads
+                    $this->canary_wanted = true;
+                }
+                if ($this->canary_wanted) {
+                    // Fetch the canary next
+                    break;
                 }
             }
         }
 
         return true;
+    }
+
+    /**
+     * Copy one pending file: have img.pro make it, or upload or import it
+     *
+     * @param ImgPro_CDN_API $api API client.
+     * @param object         $row Table row.
+     * @return bool True to continue with the next file, false to stop.
+     */
+    private function copy_file($api, $row) {
+        $this->tried[(int) $row->id] = true;
+        $site = ImgPro_CDN_Settings::get_site_label();
+
+        if (!empty($row->remote)) {
+            // An image from another website: img.pro fetches it from its address.
+            // Queued before the site stopped copying them: forget it.
+            if (!$this->settings->get('remote')) {
+                ImgPro_CDN_Files::delete_rows([(int) $row->id]);
+                return true;
+            }
+            if ((int) $row->attempts >= self::MAX_ATTEMPTS) {
+                ImgPro_CDN_Files::mark_attempt_failed($row, ImgPro_CDN_Files::reason(ImgPro_CDN_Files::REASON_IMPORT_STALLED), true);
+                return true;
+            }
+            $labels = [
+                'site'    => $site,
+                'wp_id'   => '0',
+                'wp_size' => 'remote',
+            ];
+            // wp_url lets a later adopt step find the copy of this address
+            $metadata = ['wp_url' => (string) $row->file];
+            if (!ImgPro_CDN_Files::renew_stale_key($row)) {
+                return true;
+            }
+            $key = 'bs-' . md5($this->run_generation . '|' . $row->id . '|' . (int) $row->retries . '|' . $row->file);
+
+            ImgPro_CDN_Files::note_attempt($row);
+            $this->sent = true;
+            $image = $api->import_url($row->file, $labels, $metadata, $key);
+        } else {
+            $path = ImgPro_CDN_Files::get_basedir() . '/' . $row->file;
+            if (!file_exists($path)) {
+                ImgPro_CDN_Files::mark_skipped($row, ImgPro_CDN_Files::reason(ImgPro_CDN_Files::REASON_MISSING));
+                return true;
+            }
+
+            $made = $this->make_size($api, $row);
+            if (null !== $made) {
+                return $made;
+            }
+
+            // Every earlier attempt was cut off before it could fail cleanly
+            if ((int) $row->attempts >= self::MAX_ATTEMPTS) {
+                ImgPro_CDN_Files::mark_attempt_failed($row, ImgPro_CDN_Files::reason(ImgPro_CDN_Files::REASON_STALLED), true);
+                return true;
+            }
+
+            // Keep the idempotency key and metadata in step with the file
+            clearstatcache(true, $path);
+            $bytes = (int) filesize($path);
+            $mtime = (int) filemtime($path);
+            if ($bytes !== (int) $row->file_bytes || $mtime !== (int) $row->file_mtime) {
+                ImgPro_CDN_Files::update_file_stats($row, $bytes, $mtime);
+            }
+            if ($bytes > ImgPro_CDN_API::MAX_FILE_BYTES) {
+                ImgPro_CDN_Files::mark_skipped($row, ImgPro_CDN_Files::reason(ImgPro_CDN_Files::REASON_TOO_LARGE));
+                return true;
+            }
+            if (!self::has_memory_for($bytes)) {
+                ImgPro_CDN_Files::mark_attempt_failed($row, ImgPro_CDN_Files::reason(ImgPro_CDN_Files::REASON_MEMORY), true);
+                return true;
+            }
+
+            $labels = [
+                'site'    => $site,
+                'wp_id'   => (string) $row->attachment_id,
+                'wp_size' => ImgPro_CDN_Settings::clean_label((string) $row->size_name),
+            ];
+            // wp_md5 lets a later adopt step tell a copy of this file
+            // from one of an older file of the same name and size
+            $metadata = [
+                'wp_file'  => (string) $row->file,
+                'wp_bytes' => (string) $row->file_bytes,
+                'wp_md5'   => is_readable($path) ? (string) md5_file($path) : '',
+            ];
+            // A file sent again from scratch counts a retry, for a new key (see ImgPro_CDN_Files::requeue())
+            if (!ImgPro_CDN_Files::renew_stale_key($row)) {
+                return true;
+            }
+            $key = 'bs-' . md5($this->run_generation . '|' . $row->id . '|' . (int) $row->retries . '|' . $row->file . '|' . $row->file_bytes . '|' . $row->file_mtime);
+
+            ImgPro_CDN_Files::note_attempt($row);
+            $this->sent = true;
+            $image = $api->upload_file($path, $labels, $metadata, $key);
+        }
+
+        if (is_wp_error($image)) {
+            return $this->handle_upload_error($api, $row, $image);
+        }
+
+        if (empty($image['id']) || empty($image['url'])) {
+            ImgPro_CDN_Files::mark_attempt_failed($row, ImgPro_CDN_Files::reason(ImgPro_CDN_Files::REASON_UNEXPECTED), false, self::MAX_ATTEMPTS);
+            return true;
+        }
+
+        // Null: the database refused to record the copy. When the
+        // row is still queued, the next run's upload sends the same
+        // key and gets this image back; when it was retired meanwhile
+        // and the deletion could not be queued, the copy stays in the
+        // App unnamed. Either way, wait before uploading more.
+        if (null === ImgPro_CDN_Files::mark_synced($row, $image['id'], $image['url'])) {
+            $this->back_off_for_database();
+            return false;
+        }
+
+        // Uploads work: earlier server errors were those files' own
+        $this->service_failures    = 0;
+        $this->service_error       = null;
+        $this->failing_attachments = [];
+        $this->canaries_failed     = 0;
+        if (!$this->uploaded) {
+            $this->uploaded = true;
+            $this->clear_back_off(true);
+        }
+        return true;
+    }
+
+    /**
+     * Have img.pro make a file from its photo's full size
+     *
+     * The full size is uploaded first when it has no copy yet, also when no
+     * page shows it: it is the one image the photo's sizes come from.
+     *
+     * @since 2.1.0
+     * @param ImgPro_CDN_API $api    API client.
+     * @param object         $row    Table row.
+     * @param bool           $upload Whether the full size may be uploaded.
+     * @return bool|null True to continue with the next file, false to stop,
+     *                   or null when this file has to be uploaded itself.
+     */
+    private function make_size($api, $row, $upload = true) {
+        // An upload whose answer never arrived may have made a copy, which
+        // sending it again brings back
+        if (!empty($row->sent_at) || (int) $row->attempts >= self::SIZE_ATTEMPTS) {
+            return null;
+        }
+        $source = ImgPro_CDN_Files::get_source($row);
+        if (null === $source) {
+            return null;
+        }
+
+        $sizes = $this->read_sizes_state($api);
+        $state = null === $sizes ? null : $this->current_state();
+        if (null === $state) {
+            return false;
+        }
+        if (self::SIZES_NONE === $sizes) {
+            return null;
+        }
+        $full = $source['row'];
+        if (ImgPro_CDN_Files::STATUS_SKIPPED === $full->status && ImgPro_CDN_Files::reason(ImgPro_CDN_Files::REASON_BLOCKED) === $full->error) {
+            ImgPro_CDN_Files::mark_skipped($row, $full->error);
+            return true;
+        }
+        $copied = ImgPro_CDN_Files::STATUS_SYNCED === $full->status;
+        if (!$copied && !in_array($full->status, [ImgPro_CDN_Files::STATUS_IDLE, ImgPro_CDN_Files::STATUS_PENDING], true)) {
+            return null;
+        }
+
+        // First, so that a size to be uploaded anyway never waits, nor is the
+        // one that tries whether sizes can be reached again
+        if (!ImgPro_CDN_Files::same_picture($row, $full)) {
+            return null;
+        }
+        if ($state['sizes_failing_since'] && (int) $state['sizes_failed_at'] > time() - self::SIZES_RETRY) {
+            return $this->put_off($row, (int) $state['sizes_failing_since'], (int) $row->attempts);
+        }
+        if (self::SIZES_USED === $sizes && !$copied) {
+            return $this->wait_for_sizes($row);
+        }
+
+        if (!$copied) {
+            if (!$upload || isset($this->tried[(int) $full->id])) {
+                // Its turn came and it has no copy: later, with it
+                return true;
+            }
+            if (ImgPro_CDN_Files::STATUS_PENDING === $full->status && (int) $full->attempts > (int) $row->attempts) {
+                // It failed before, and must not lead this run through its
+                // sizes: its own turn comes after files tried less
+                return true;
+            }
+            if (ImgPro_CDN_Files::STATUS_IDLE === $full->status && ImgPro_CDN_Files::requeue($full, (int) $full->attempts)) {
+                $full = ImgPro_CDN_Files::get_by_file($full->file);
+            }
+            if ($full && !$this->copy_file($api, $full)) {
+                return false;
+            }
+            $full = $full ? ImgPro_CDN_Files::get_by_file($full->file) : null;
+            if (!$full || ImgPro_CDN_Files::STATUS_SYNCED !== $full->status) {
+                return true;
+            }
+        }
+
+        // Asked for even when the month is used up: a size img.pro made
+        // before (for a file regenerated since, say) is there and is free.
+        // Counted first, as for an upload: a request that dies here must not
+        // lead every run. Not note_attempt(), which marks a key as sent.
+        ImgPro_CDN_Files::set_attempts($row, (int) $row->attempts + 1);
+        $url  = ImgPro_CDN_Files::size_url($full->url, $source['width']);
+        $size = $api->make_size($url);
+        if (is_wp_error($size) && 503 === (int) ((array) $size->get_error_data())['status'] && isset($this->tried[(int) $full->id])) {
+            // Uploaded in this run, and img.pro may not have it ready yet
+            sleep(2);
+            $size = $api->make_size($url);
+        }
+        if (is_wp_error($size)) {
+            return $this->handle_size_error($api, $row, $full, $size);
+        }
+        if (!$this->sizes_reached()) {
+            return false;
+        }
+
+        // WordPress and img.pro may round the height apart by a pixel. More
+        // than that is another picture (its file carries a rotation that
+        // WordPress never recorded, or changed on disk): upload WordPress's own
+        if ($size[0] !== $source['width'] || abs($size[1] - $source['height']) > 1) {
+            return null;
+        }
+
+        if (null === ImgPro_CDN_Files::mark_made($row, $full, $url)) {
+            $this->back_off_for_database();
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Set a size aside, for a later run to ask for again
+     *
+     * @since 2.1.0
+     * @param object $row Table row.
+     * @return bool True to continue with the next file, false to stop.
+     */
+    private function wait_for_sizes($row) {
+        ImgPro_CDN_Files::mark_waiting($row);
+        // Asked just now, so the next look is a while away
+        return $this->update_state(['sizes_checked_at' => time()]);
+    }
+
+    /**
+     * Put a size off while img.pro's sizes cannot be reached
+     *
+     * Pages load them from src.img.pro, and until now only browsers had to
+     * reach it. Uploads go to api.img.pro and carry on. An outage passes, so
+     * sizes wait; after a day it is this server that cannot reach them (its
+     * firewall may only allow some addresses), and they are uploaded.
+     *
+     * @since 2.1.0
+     * @param object $row      Table row.
+     * @param int    $since    Unix time of the first failure.
+     * @param int    $attempts Attempts the size keeps.
+     * @return bool|null See make_size().
+     */
+    private function put_off($row, $since, $attempts) {
+        if ($since < time() - DAY_IN_SECONDS) {
+            return null;
+        }
+        ImgPro_CDN_Files::mark_waiting($row, $attempts);
+        return true;
+    }
+
+    /**
+     * Handle a size img.pro did not make
+     *
+     * Apart from uploads: what img.pro says here is about this size, this
+     * photo or the App's transformations, and says nothing of new images.
+     *
+     * @since 2.1.0
+     * @param ImgPro_CDN_API $api   API client.
+     * @param object         $row   Table row.
+     * @param object         $full  The full size's row.
+     * @param WP_Error       $error What img.pro answered.
+     * @return bool|null See make_size().
+     */
+    private function handle_size_error($api, $row, $full, $error) {
+        $status = (int) ((array) $error->get_error_data())['status'];
+
+        // Refused: the size waits when the month is used up, and is uploaded
+        // otherwise
+        if (429 === $status) {
+            if (self::SIZES_USED !== $this->sizes_state && null === $this->read_sizes_state($api, true)) {
+                return false;
+            }
+            if (self::SIZES_USED === $this->sizes_state) {
+                return $this->wait_for_sizes($row);
+            }
+        }
+        if ($status >= 400 && $status < 500 && !$this->sizes_reached()) {
+            return false;
+        }
+        if (429 === $status) {
+            return null;
+        }
+
+        // The full size's copy does not load; the App says why
+        if (404 === $status) {
+            $image = $api->get_image($full->imgpro_id);
+            $code  = is_wp_error($image) ? $image->get_error_code() : '';
+            if ('not_found' === $code || 'media_blocked' === $code) {
+                if ('not_found' === $code) {
+                    ImgPro_CDN_Files::mark_lost($full);
+                } else {
+                    ImgPro_CDN_Files::mark_blocked($full);
+                }
+                // Next run, by what the full size is then
+                ImgPro_CDN_Files::set_attempts($row, (int) $row->attempts);
+                return true;
+            }
+            if (!is_wp_error($image) && !empty($image['hidden'])) {
+                // Hidden in the App, maybe until somebody looks at it
+                return $this->wait_for_sizes($row);
+            }
+            if ('media_failed' === $code) {
+                // The hourly check settles the full size (see confirm_step())
+                return null;
+            }
+        }
+
+        // img.pro cannot make a size of this picture
+        if ($status >= 400 && $status < 500 && 404 !== $status) {
+            return null;
+        }
+
+        if ('http_request_not_executed' === $error->get_error_code()) {
+            // A plugin refused to ask, as sizes_blocked() tells of the settings
+            $this->sizes_state = self::SIZES_NONE;
+            return null;
+        }
+
+        if (503 === $status && isset($this->tried[(int) $full->id])) {
+            // Uploaded in this run and still not ready, which says nothing of
+            // other photos. In a later run it counts like any server error.
+            ImgPro_CDN_Files::mark_waiting($row, (int) $row->attempts);
+            return $this->update_state(['sizes_checked_at' => time()]);
+        }
+
+        $state = $this->current_state();
+        if (null === $state) {
+            return false;
+        }
+
+        // A server error may be this size's own: it waits by itself, and
+        // after a few times its file is uploaded
+        if ($status > 0 && !$state['sizes_failing_since'] && ++$this->size_failures < self::SERVICE_FAILURE_LIMIT) {
+            ImgPro_CDN_Files::mark_waiting($row, (int) $row->attempts + 1);
+            return $this->update_state(['sizes_checked_at' => time()]);
+        }
+
+        // No answer at all, several errors in a row, or still failing: every
+        // size is put off. This one keeps its attempt, so that it cannot hold
+        // up the others when it is the one at fault; at a limit on images,
+        // where it cannot be uploaded either, it goes on being asked for.
+        $since = (int) $state['sizes_failing_since'] ?: time();
+        if (!$this->update_state(['sizes_failing_since' => $since, 'sizes_failed_at' => time(), 'sizes_checked_at' => time()])) {
+            return false;
+        }
+        return $this->put_off($row, $since, (int) $row->attempts + ($this->settings->can_sync() ? 1 : 0));
+    }
+
+    /**
+     * Make the queued sizes of photos already copied, uploading nothing
+     *
+     * For an App at a limit on its images.
+     *
+     * @since 2.1.0
+     * @param ImgPro_CDN_API $api      API client.
+     * @param float          $deadline Unix time to stop at.
+     * @return array Run summary.
+     */
+    private function pending_sizes_step($api, $deadline) {
+        if (!$this->release_waiting_sizes($api)) {
+            return $this->stopped_result();
+        }
+        $state = $this->current_state();
+        if (null === $state) {
+            return ['more' => false];
+        }
+
+        $cursor = (int) $state['sizes_cursor'];
+        $more   = true;
+        while (microtime(true) < $deadline) {
+            $rows = ImgPro_CDN_Files::get_pending_sizes(10, $cursor);
+            if (empty($rows) || self::SIZES_NONE === $this->sizes_state) {
+                $cursor = 0;
+                $more   = false;
+                break;
+            }
+            foreach ($rows as $row) {
+                if (microtime(true) >= $deadline) {
+                    break;
+                }
+                if (null === $this->current_state()) {
+                    return ['more' => false];
+                }
+                $made = $this->make_size($api, $row, false);
+                if (false === $made) {
+                    return $this->stopped_result();
+                }
+                // Within the first day of an outage, a size that was asked for
+                // waits instead (see put_off()), so a null is about the file
+                $since = (int) self::get_state(true)['sizes_failing_since'];
+                if (null === $made && (self::SIZES_NONE === $this->sizes_state || ($since > 0 && $since < time() - DAY_IN_SECONDS))) {
+                    // Not img.pro's answer: it was not asked, or not reached.
+                    // The next run goes on with the next size, so that one
+                    // that always fails does not keep the others from it.
+                    ImgPro_CDN_Files::set_attempts($row, (int) $row->attempts);
+                    $cursor = (int) $row->id;
+                    $more   = false;
+                    break 2;
+                }
+                if (null === $made && empty($row->sent_at)) {
+                    // To be uploaded, which has to wait. Remembered, so that
+                    // the next pass does not compare and ask again; resume()
+                    // gives the attempts back. One sent before is never asked for.
+                    ImgPro_CDN_Files::set_attempts($row, max((int) $row->attempts, self::SIZE_ATTEMPTS));
+                }
+                $cursor = (int) $row->id;
+            }
+        }
+        if ((int) $state['sizes_cursor'] !== $cursor) {
+            $this->update_state(['sizes_cursor' => $cursor]);
+        }
+        return ['more' => $more];
     }
 
     /**
@@ -1869,7 +2414,11 @@ class ImgPro_CDN_Sync {
         $state['last_error']       = '';
         $state['transient_streak'] = 0;
         $state['failing_files']    = 0;
+        // Look at once whether sizes that wait can be made
+        $state['sizes_checked_at'] = 0;
+        $state['sizes_failed_at']  = 0;
         self::save_state($state);
+        ImgPro_CDN_Files::restore_attempts();
         self::schedule_soon();
     }
 
@@ -2146,6 +2695,7 @@ class ImgPro_CDN_Sync {
             'pause_detail' => $this->settings->get('pause_detail'),
             'synced'       => $counts[ImgPro_CDN_Files::STATUS_SYNCED],
             'pending'      => $counts[ImgPro_CDN_Files::STATUS_PENDING],
+            'waiting'      => $counts[ImgPro_CDN_Files::STATUS_WAITING],
             'idle'         => $counts[ImgPro_CDN_Files::STATUS_IDLE],
             'failed'       => $counts[ImgPro_CDN_Files::STATUS_FAILED],
             'skipped'      => $counts[ImgPro_CDN_Files::STATUS_SKIPPED],
@@ -2154,6 +2704,8 @@ class ImgPro_CDN_Sync {
             'wait'         => max(0, (int) $state['wait_until'] - time()),
             'wait_reason'  => (string) $state['wait_reason'],
             'last_error'   => (string) $state['last_error'],
+            'sizes_failing_since' => (int) $state['sizes_failing_since'],
+            'sizes_failed_at'     => (int) $state['sizes_failed_at'],
         ];
     }
 
@@ -2182,6 +2734,10 @@ class ImgPro_CDN_Sync {
             'canary_skip'      => [],
             'quota_checked_at' => 0,
             'quota_refused_at' => 0,
+            'sizes_checked_at' => 0,
+            'sizes_failing_since' => 0,
+            'sizes_failed_at'  => 0,
+            'sizes_cursor'     => 0,
             'last_error'       => '',
             'remove_cursor'    => '',
             'remove_skip'      => [],

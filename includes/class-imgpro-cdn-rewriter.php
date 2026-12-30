@@ -365,6 +365,8 @@ class ImgPro_CDN_Rewriter {
             return $url;
         }
 
+        // Intentional: not link_url(). A theme prints this anywhere, also in
+        // a share link, which would lose whatever follows a fragment
         $map = $this->lookup([$url]);
         return isset($map[$url]) ? $map[$url] : $url;
     }
@@ -505,7 +507,7 @@ class ImgPro_CDN_Rewriter {
                 $is_srcset = 'href' === $name ? false : self::URL_ATTRIBUTES[$name];
                 $new_value = $this->replace_value($value, $is_srcset, $map);
                 if ($new_value !== $value) {
-                    $new_values[$name] = $new_value;
+                    $new_values[$name] = 'href' === $name ? ImgPro_CDN_Files::link_url($new_value) : $new_value;
                 }
             }
             if (empty($new_values)) {

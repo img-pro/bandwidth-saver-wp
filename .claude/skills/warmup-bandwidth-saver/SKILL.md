@@ -21,9 +21,9 @@ Since 2.0 there is no Bandwidth Saver backend of its own. The old CDN worker (`u
 ## High-Level Intent
 
 - Each site owner creates their own img.pro App and pastes an API key with Read and Write permission.
-- The **plugin** copies media library files (full size and every intermediate size) from disk to that App on demand: the first time a page shows a file, or when someone uses Copy to img.pro in the Media Library. Uploads are labelled with the site, and a custom table maps each upload path to its status and img.pro URL.
+- The **plugin** copies media library images from disk to that App on demand. On a paid plan, a JPEG or WebP photo is uploaded once, at its full size, and img.pro makes its other sizes from that copy (`?w=` on its URL); crops, PNGs, GIFs and AVIFs are uploaded size by size. It happens the first time a page shows a file, or when someone uses Copy to img.pro in the Media Library. Uploads are labelled with the site, and a custom table maps each upload path to its status and img.pro URL.
 - On the frontend, the plugin swaps media library URLs for the img.pro URLs of synced files at render time, and queues files it has not copied yet. WordPress stays in charge of sizes and formats; img.pro serves a re-encoded copy of each file at the same dimensions (HEIC as JPEG, metadata removed; animated PNGs stay on the server).
-- Plans, limits and billing live in img.pro. A plan limits the images an App keeps and the new ones it adds in a calendar month (UTC); `GET /v1/usage` has both (`limits.images`, `month.new_images`), and each copied file is one image.
+- Plans, limits and billing live in img.pro. A plan limits the images an App keeps and the new ones it adds in a calendar month (UTC); `GET /v1/usage` has both (`limits.images`, `month.new_images`), and each uploaded file is one image. Each size img.pro makes is one transformation of the month (`month.transforms`).
 
 ## Your Warm-Up Job (NO CODE CHANGES YET)
 
@@ -32,7 +32,7 @@ Since 2.0 there is no Bandwidth Saver backend of its own. The old CDN worker (`u
 **WordPress Plugin:**
 - `imgpro-cdn.php` and the classes under `includes/`, plus `admin/` and `uninstall.php`
 - `class-imgpro-cdn-api.php`: img.pro client (usage, write check, multipart upload, list, batch delete, error envelope)
-- `class-imgpro-cdn-files.php`: the `{prefix}imgpro_files` table and its statuses (idle, pending, synced, failed, skipped, delete), queue priority, and per-attachment summaries
+- `class-imgpro-cdn-files.php`: the `{prefix}imgpro_files` table and its statuses (idle, pending, synced, failed, skipped, waiting, delete), which sizes img.pro makes (`get_source()`), queue priority, and per-attachment summaries
 - `class-imgpro-cdn-sync.php`: the WP-Cron and AJAX driven worker (deletions, backfill scan, adopt after reconnect, uploads with Media Library copies first), its lock, pauses and backoff
 - `class-imgpro-cdn-rewriter.php`: which WordPress hooks are filtered, which are deliberately not, and the origin fallback
 - `class-imgpro-cdn-admin.php` and `class-imgpro-cdn-admin-ajax.php`: connect, the serving setting, copy status, disconnect and remove-all

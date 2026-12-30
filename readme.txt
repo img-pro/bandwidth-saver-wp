@@ -4,7 +4,7 @@ Tags: image cdn, cdn, images, core web vitals, page speed
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.4
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,7 +27,7 @@ Bandwidth Saver serves the images on your pages from your own [img.pro](https://
 3. The first time a page shows an image, the plugin copies it to your App in the background. Until the copy is ready, the image loads from your server.
 4. From then on, pages load the image from img.pro. Images no page shows are not copied unless you copy them from the Media Library, so until then they use none of your App's images.
 
-WordPress stays in charge of your images. Each size WordPress creates (the full image and each thumbnail size) is copied unchanged, when a page first uses it or when you copy the image, and served at the same dimensions, so your theme, srcset and image editor keep working exactly as before.
+WordPress stays in charge of your images. On img.pro's paid plans, a JPEG or WebP photo is copied once, at its full size, and img.pro makes its other sizes from that copy, at the dimensions WordPress gave them. Sizes img.pro cannot make that way, such as cropped thumbnails, are copied unchanged, and so is every size in an App without transformations: one on Free, or with that add-on turned off. Either way your theme, srcset and image editor keep working exactly as before.
 
 = Why Use an Image CDN? =
 
@@ -44,7 +44,7 @@ SVG, BMP, ICO, TIFF, animated PNGs and files over 20 MB stay on your server and 
 
 = Pricing =
 
-The plugin is free. Storage and delivery are provided by your img.pro App. Its plan says how many images the App keeps and how many new ones it adds in a month. Bandwidth is not counted.
+The plugin is free. Storage and delivery are provided by your img.pro App. Its plan says how many images the App keeps, how many new ones it adds in a month, and how many transformations it includes in a month. Bandwidth is not counted.
 
 Your App's first 100 images are free. To keep more than 100, or to add more than 100 in a month, the App needs a plan:
 
@@ -52,13 +52,15 @@ Your App's first 100 images are free. To keep more than 100, or to add more than
 * **Growth**: 10,000 images, for $10 a month.
 * **Unlimited**: unlimited images, for $29 a month.
 
-The first 1,000 uploads are included each month. On Growth and Unlimited, the App's Owner or an Admin can go past them: it's $1 for each 1,000, up to a spending limit they set in the App's Settings on img.pro. It begins at zero, so nothing extra is charged until they raise it.
+Each includes 1,000 uploads and 1,000 transformations a month. On Growth and Unlimited, the App's Owner or an Admin can go past them: it's $1 for each 1,000 of either, up to a spending limit they set in the App's Settings on img.pro. It begins at zero, so nothing extra is charged until they raise it.
 
 See [img.pro pricing](https://img.pro/product/pricing) for the current plans.
 
-Each copied file counts as one image. WordPress saves every photo in several sizes, often 4 to 8. When a page shows a photo, every size its srcset offers the browser is copied, so a photo usually uses 4 to 6 images, and a small one fewer. That makes 100 images about 20 photos, 1,000 images about 200, and 10,000 images about 2,000. Images no page shows use none.
+On a paid plan, a photo is one image, and each size img.pro makes of it is one transformation. WordPress saves every photo in several sizes, and when a page shows a photo, its srcset offers the browser most of them, so a new photo usually uses 1 image and 3 to 5 transformations. That makes 1,000 transformations about 200 to 300 new photos a month. A size is made and counted once, however often it is viewed.
 
-Months start on the 1st (UTC). Deleting an image makes room among the images your App keeps, but the month's count stays as it is.
+These are copied as they are and count as one image each: cropped sizes, such as square thumbnails and WooCommerce's product thumbnails, and every size of a PNG, GIF, AVIF or lossless WebP. An App on Free, or with the Transformations add-on turned off, has no transformations, so there every size of a photo is copied too, usually 4 to 6 for a photo on a page. Images no page shows use nothing, unless you copy them yourself.
+
+Months start on the 1st (UTC). Deleting an image makes room among the images your App keeps, but the month's counts stay as they are.
 
 Moving a big site? Write to support@img.pro and we'll plan the move with you.
 
@@ -113,32 +115,39 @@ No. Your original files stay on your server and your database keeps its normal U
 
 = How many img.pro images will my site use? =
 
-Only files your pages show are copied, and each copied file counts as one image. WordPress saves a photo in several sizes, often 4 to 8, and a page that shows it offers most of them to the browser in its srcset, so a photo usually uses 4 to 6 images. Images no page shows, such as old uploads nothing links to, use none. Images your posts load from other websites count too, one image each. A file that is copied again, such as a regenerated thumbnail, is a new image of the month again. The settings page shows how many files are copied, how many images your App stores and how many it added this month.
+Only images your pages show are copied. On a paid plan, a JPEG or WebP photo is one image, and img.pro makes its other sizes, each of which is one transformation: usually 3 to 5 for a photo. Cropped sizes, and every size of a PNG, GIF, AVIF or lossless WebP, are copied as they are, one image each. An App without transformations, on Free or with that add-on turned off, gets every size of a photo that way, usually 4 to 6. Images no page shows, such as old uploads nothing links to, use none. Images your posts load from other websites count too, one image each. A file that is copied again, such as a regenerated thumbnail, is a new image of the month again. The settings page shows how many files are copied, how many images your App stores, and how many images and transformations it used this month.
+
+Copies made by an earlier version of the plugin, which copied every size, stay as they are and keep working. They are not copied again.
 
 = Can I copy an image before a page shows it? =
 
-Yes. In the Media Library, choose **Copy to img.pro** under the image in list view, or in its details. To copy several, select them in list view and choose **Copy to img.pro** from Bulk actions. Every size of the image is copied.
+Yes. In the Media Library, choose **Copy to img.pro** under the image in list view, or in its details. To copy several, select them in list view and choose **Copy to img.pro** from Bulk actions. Every size of the image is copied, also the ones no page shows. Each uses one transformation of the month if img.pro makes it, or one image of your App if it is copied, as every size is in an App without transformations.
 
 Bandwidth Saver changes image URLs in post content, widgets, featured images and images output with `wp_get_attachment_image()`. Images whose URL a theme or plugin reads directly, such as background images in theme CSS or a social sharing image, keep their server address; copy them and use **Copy img.pro URL** in their details.
 
 = What happens when my img.pro App reaches a limit of its plan? =
 
-Copying pauses. Images that were already copied keep loading from img.pro, and new ones keep loading from their original address. The settings page says which limit it is:
+Images that were already copied keep loading from img.pro, and new ones keep loading from their original address. At a limit of images, copying pauses. At the limit of transformations, only the sizes img.pro makes wait. The settings page says which limit it is:
 
 * **The images your App keeps.** The App's Owner or an Admin can upgrade it in its Settings on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too. Copying starts again on its own once the App has room.
+* **The transformations of the month.** Sizes img.pro has not made yet load from your server until the 1st, and are made then on their own. That goes for most new photos; cropped sizes, PNGs and photos your pages show at full size are still copied. For more, the App's Owner or an Admin can open its Settings on img.pro. On Start, they can upgrade it to Growth or Unlimited and set a spending limit. On Growth and Unlimited, they can set a spending limit, or raise it.
 * **The new images of the month.** Copying starts again on its own on the 1st. To copy sooner, the App's Owner or an Admin can open its Settings on img.pro. On Free, they can upgrade the App. On Start, they can upgrade it to Growth or Unlimited and set a spending limit. On Growth and Unlimited, they can set a spending limit, or raise it. Deleting media does not help here.
 
-After a change there, click **Try again now** on the settings page to copy right away.
+After a change there, open or reload the settings page to copy right away.
 
 Deleting this site's images in the img.pro App itself does not make room for long: WordPress still uses those files, so Bandwidth Saver notices the missing copies (it checks up to 200 of its copies every hour, oldest first) and copies the files again, as new images of the month. Until then, pages load those images from your server.
 
 = Does img.pro resize or convert my images? =
 
-img.pro does not resize them. WordPress keeps creating every size, and img.pro serves each one at the same dimensions, as a high-quality copy in the same format (lossless for PNG). It removes hidden photo metadata, such as camera details and GPS location, and converts colors to sRGB. HEIC files are served as JPEG. Animated PNGs stay on your server, because img.pro shows PNGs as still images. The files you uploaded are stored unchanged.
+If your App has transformations, as on img.pro's paid plans, it makes the smaller sizes of JPEG and WebP photos from the copy of the full size, at the dimensions WordPress gave them, give or take a pixel in height, and Bandwidth Saver checks each one before a page uses it. Otherwise WordPress's own files are copied, every size as it is. WordPress still creates every size on your server too, for pages to fall back to. Where a size is not simply the photo made smaller, WordPress's own file is copied: cropped sizes, PNGs, GIFs and AVIFs, animated images, lossless WebP files (mostly logos and screenshots), and photos whose rotation WordPress did not apply. Bandwidth Saver also compares each size with the full photo first, so a size that a plugin gave a watermark or cropped by hand is copied as it is. A mark too faint to notice may be missed: developers can keep any size with the `imgpro_cdn_make_size` filter.
+
+img.pro sets the quality of the sizes it makes. If an image optimizer compresses the files on your server hard, they can be lighter than img.pro's. To have your own files copied instead, return false from the `imgpro_cdn_make_size` filter. It applies to sizes not made yet.
+
+img.pro serves a high-quality copy in the same format (lossless for PNG). It removes hidden photo metadata, such as camera details and GPS location, and converts colors to sRGB. HEIC files are served as JPEG. Animated PNGs stay on your server, because img.pro shows PNGs as still images. The files you uploaded are stored unchanged.
 
 = Can several sites use the same img.pro App? =
 
-Yes. Each image is labelled with the site it came from, and the plugin only lists or deletes images that carry its own site's label. All sites share the App's limits, on the images it keeps and on the new ones it adds in a month.
+Yes. Each image is labelled with the site it came from, and the plugin only lists or deletes images that carry its own site's label. All sites share the App's limits: the images it keeps, and the new images and transformations of the month.
 
 = I copied my site to a staging site. What should I do? =
 
@@ -160,7 +169,7 @@ Copying waits and tries again later, without marking your images as failed. If i
 
 = I use a page cache. When do images switch to img.pro? =
 
-Image URLs are chosen when a page is rendered, and a cached page keeps the URLs it was saved with. The first time a page is rendered after you connect, it asks for copies of its images and still shows them from your server, and your cache stores that version. Once the settings page shows nothing waiting to be copied, clear your page cache to switch those pages to img.pro.
+Image URLs are chosen when a page is rendered, and a cached page keeps the URLs it was saved with. The first time a page is rendered after you connect, it asks for copies of its images and still shows them from your server, and your cache stores that version. Once the settings page shows nothing waiting to be copied, clear your page cache to switch those pages to img.pro. Clear it too after you replace an image, or delete one in your App on img.pro: saved pages still have the old address.
 
 = My posts show images from other websites. Are those copied too? =
 
@@ -186,16 +195,16 @@ Version 2.0 replaces the old managed CDN and the self-hosted Cloudflare Worker w
 == Screenshots ==
 
 1. Connect your img.pro App with an API key
-2. See what is copied to img.pro, how many images your App stores and how many it added this month
+2. See what is copied to img.pro, how many images your App stores, and what it used this month
 3. The img.pro column and Copy to img.pro in the Media Library
 
 == Privacy ==
 
 The plugin does not add cookies, tracking scripts or analytics to your site.
 
-When you connect an img.pro API key, the plugin uploads the image files your pages show, and those you copy from the Media Library, to your img.pro App. Images your pages load from other websites are copied by img.pro from their address, so those websites receive a request from img.pro. Each upload includes your site's address, the attachment ID, the image size name, its path in the uploads folder, its file size and a fingerprint of its contents (an MD5 hash), so the plugin can find and manage its images later. Your API key is stored encrypted in your WordPress database.
+When you connect an img.pro API key, the plugin uploads the image files your pages show, the full size of each photo img.pro makes sizes of, and the images you copy from the Media Library, to your img.pro App. Images your pages load from other websites are copied by img.pro from their address, so those websites receive a request from img.pro. Each upload includes your site's address, the attachment ID, the image size name, its path in the uploads folder, its file size and a fingerprint of its contents (an MD5 hash), so the plugin can find and manage its images later. Your API key is stored encrypted in your WordPress database.
 
-Images on img.pro are public: anyone who has an image's img.pro address can load it, without a key. Copying from a private, password-protected or staging site makes those images reachable at their img.pro address.
+Images on img.pro are public: anyone who has an image's img.pro address can load it, without a key. Copying from a private, password-protected or staging site makes those images reachable at their img.pro address. The address of a size img.pro makes is the full photo's address with a width behind it, so anyone who sees a small size of a photo can load the full photo too, also when no page shows it or your server blocks it. To avoid that, return false from the `imgpro_cdn_make_size` filter before you update from an earlier version or connect: each size is then copied under an address of its own. Sizes img.pro has already made keep their address. To replace those, add the filter, click **Disconnect and keep images** in **Settings > Bandwidth Saver**, and connect again. Addresses already given out work until the photo is deleted from your App.
 
 Visitors' browsers load copied images from img.pro, so img.pro receives the usual request data a browser sends to any website, such as IP address and user agent.
 
@@ -204,11 +213,20 @@ Visitors' browsers load copied images from img.pro, so img.pro receives the usua
 This plugin connects to **img.pro**, an image hosting and CDN service, to store your images and deliver them to visitors. Nothing is sent until you paste an img.pro API key on the settings page.
 
 * **img.pro API** (`api.img.pro`): used to check your API key and plan, upload images, list the images this site uploaded and delete them. Data sent: your API key, image files from your media library, and the site address, attachment ID, size name, file path, file size and MD5 hash of each image, plus the address of each image from another website that a page shows (img.pro then fetches it from that address). Requests are made when you connect, when a page shows an image that is not copied yet (it is uploaded in the background), when you copy images from the Media Library, when images are deleted or replaced, during the background sync, and when you view the settings page or, while copying is paused, the Media Library.
-* **img.pro CDN** (`src.img.pro`): visitors' browsers load copied images from this domain.
+* **img.pro CDN** (`src.img.pro`): visitors' browsers load copied images from this domain. Your server connects to it too, if your App has transformations, to have each size of a photo made and checked once; the request names the site's address. If your host only allows connections to some addresses, allow both `api.img.pro` and `src.img.pro`.
 
 Service provider: img.pro. [Terms of Service](https://img.pro/terms), [Privacy Policy](https://img.pro/privacy).
 
 == Changelog ==
+
+= 2.1.0 =
+* New: On img.pro's paid plans, a JPEG or WebP photo is copied to your App once, at its full size, and img.pro makes its other sizes from that copy. A photo that used 4 to 6 images of your App now usually uses 1, and each size img.pro makes counts as one transformation of the month.
+* New: The settings page shows how many transformations your App used this month, warns you when few are left, and says what you can do to get more.
+* New: When the month's transformations are used up, the sizes img.pro has not made yet load from your server and are made on their own on the 1st.
+* New: A size that does not look like the full photo, such as one with a watermark or cropped by hand, is copied as it is. The `imgpro_cdn_make_size` filter does the same for any size.
+* Note: The address of a size img.pro makes leads to the full photo too, without its width. If your full photos should not be public, see Privacy.
+* New: Your server connects to `src.img.pro` too, not only to `api.img.pro`. If your host only allows some addresses, allow both.
+* Unchanged: Images already copied stay as they are. Cropped sizes, and every size of a PNG, GIF, AVIF or lossless WebP, are still copied one by one, and so is every size in an App without transformations, such as one on Free.
 
 = 2.0.4 =
 * Changed: On img.pro, an App's plan, add-ons and spending limit are now in the App's own Settings, and the plugin says so.
@@ -285,6 +303,9 @@ Service provider: img.pro. [Terms of Service](https://img.pro/terms), [Privacy P
 * Improved: Unlimited bandwidth for paid tier
 
 == Upgrade Notice ==
+
+= 2.1.0 =
+On img.pro's paid plans, a photo now takes one image of your App, not 4 to 6: img.pro makes its other sizes, which count as transformations of the month. Images already copied stay as they are. If your host only lets your server reach some addresses, allow src.img.pro too.
 
 = 2.0.4 =
 img.pro moved an App's plan and add-ons to its Settings. This version says where to go when your App reaches a limit, and warns you before it does.

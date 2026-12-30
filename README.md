@@ -1,6 +1,6 @@
 # Bandwidth Saver: Image CDN
 
-[![WordPress Plugin Version](https://img.shields.io/badge/version-2.0.4-blue.svg)](https://wordpress.org/plugins/bandwidth-saver/)
+[![WordPress Plugin Version](https://img.shields.io/badge/version-2.1.0-blue.svg)](https://wordpress.org/plugins/bandwidth-saver/)
 [![Requires WordPress Version](https://img.shields.io/badge/wordpress-6.2%2B-blue.svg)](https://wordpress.org/download/)
 [![Requires PHP Version](https://img.shields.io/badge/php-7.4%2B-purple.svg)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-red.svg)](LICENSE)
@@ -9,12 +9,13 @@
 
 ## Overview
 
-Bandwidth Saver serves the images on your public pages from your own img.pro App. Each file is copied the first time a page shows it, and image URLs are rewritten at render time so visitors load the copies from img.pro.
+Bandwidth Saver serves the images on your public pages from your own img.pro App. Each image is copied the first time a page shows it, and image URLs are rewritten at render time so visitors load the copies from img.pro.
 
 - **Bring your own img.pro App.** Each site pastes an API key from an App it owns. Storage, limits and billing live in img.pro.
-- **Copied on demand.** Only files pages show are uploaded, so files nothing uses never count against the App's limits. The Media Library can copy any image ahead of time, and images posts load from other websites are imported by their address.
+- **Copied on demand.** Only images pages show are uploaded (for a photo whose sizes img.pro makes, its full size), so images nothing uses never count against the App's limits. The Media Library can copy any image ahead of time, and images posts load from other websites are imported by their address.
 - **Uploads from disk.** Files are read from the uploads folder, so staging, password-protected and local sites work.
-- **WordPress stays in charge.** Every size WordPress generates is uploaded unchanged and served at the same dimensions, as img.pro's re-encoded copy in the same format (HEIC as JPEG), without metadata. Animated PNGs stay on the server, because img.pro serves PNGs as still images.
+- **One upload per photo.** On a paid plan, a JPEG or WebP photo is uploaded at its full size, and img.pro makes the sizes WordPress generated from it with URL transformations.
+- **WordPress stays in charge.** Every size is served at the dimensions WordPress gave it. Sizes that are not simply the full size made smaller (crops, PNGs, GIFs, AVIFs, lossless WebP) are uploaded unchanged. img.pro serves its re-encoded copy in the same format (HEIC as JPEG), without metadata. Animated PNGs stay on the server, because img.pro serves PNGs as still images.
 - **Safe fallback.** Images not copied yet keep their server URLs, and every rewritten image falls back to its server URL if img.pro does not answer.
 
 ## Requirements
@@ -30,11 +31,11 @@ Bandwidth Saver serves the images on your public pages from your own img.pro App
 3. In the App, open **API Keys** and choose **New key**. Keep **Read** and **Write** ticked. A key stops working while its App is paused.
 4. Go to **Settings > Bandwidth Saver**, paste the key and click **Connect**.
 
-From then on, each file is copied the first time a page shows it. The settings page shows how many files are copied, queued, not copied yet and failed, how many images the App stores and how many new ones it added this month.
+From then on, each file is copied the first time a page shows it. The settings page shows how many files are copied, queued, not copied yet and failed, how many images the App stores, and how many new images and transformations it used this month.
 
 ## Plans
 
-An App's plan says how many images it keeps and how many new ones it adds in a month. Months start on the 1st (UTC). Your App's first 100 images are free. To keep more than 100, or to add more than 100 in a month, the App needs a plan:
+An App's plan says how many images it keeps, and how many new ones and transformations it takes in a month. Months start on the 1st (UTC). Your App's first 100 images are free. To keep more than 100, or to add more than 100 in a month, the App needs a plan:
 
 | Plan | Keep | Add in a month | Price |
 |------|------|----------------|-------|
@@ -42,9 +43,9 @@ An App's plan says how many images it keeps and how many new ones it adds in a m
 | Growth | 10,000 images | 1,000 | $10 a month |
 | Unlimited | Unlimited images | 1,000 | $29 a month |
 
-The first 1,000 uploads are included each month. On Growth and Unlimited, the App's Owner or an Admin can go past them: it's $1 for each 1,000, up to a spending limit they set in the App's Settings on img.pro. It begins at zero, so nothing extra is charged until they raise it. See [img.pro pricing](https://img.pro/product/pricing) for the current plans.
+Each paid plan includes 1,000 uploads and 1,000 transformations a month. On Growth and Unlimited, the App's Owner or an Admin can go past them: it's $1 for each 1,000 of either, up to a spending limit they set in the App's Settings on img.pro. It begins at zero, so nothing extra is charged until they raise it. See [img.pro pricing](https://img.pro/product/pricing) for the current plans.
 
-Each copied file is one image. WordPress saves every photo in several sizes, and a photo on a page usually uses 4 to 6 of them, so 1,000 images are about 200 photos. A file that is copied again (a regenerated thumbnail, or a copy deleted in the App) is a new image of the month again. Deleting an image makes room among the images the App keeps, and gives nothing back in the month.
+On a paid plan, a photo is one image, and each size img.pro makes of it is one transformation, counted once however often it is viewed. A new photo on a page usually uses 1 image and 3 to 5 transformations. Cropped sizes, and every size of a PNG, GIF, AVIF or lossless WebP, are one image each. An App without transformations, on Free or with that add-on turned off, gets every size of a photo as an image, usually 4 to 6. A file that is copied again (a regenerated thumbnail, or a copy deleted in the App) is a new image of the month again. Deleting an image makes room among the images the App keeps, and gives nothing back in the month.
 
 Moving a big site? Write to support@img.pro and we'll plan the move with you.
 
@@ -52,7 +53,7 @@ Moving a big site? Write to support@img.pro and we'll plan the move with you.
 
 ### Sync
 
-Each file in the media library (the full image and every intermediate size, but not the pre-scaling `original_image`) gets a row in the `{prefix}imgpro_files` table, keyed by its path in the uploads folder. A row is `idle` (not copied), `pending` (queued), `synced`, `failed`, `skipped` (format or size img.pro does not accept) or `delete` (a copy waiting to be deleted).
+Each file in the media library (the full image and every intermediate size, but not the pre-scaling `original_image`) gets a row in the `{prefix}imgpro_files` table, keyed by its path in the uploads folder. A row is `idle` (not copied), `pending` (queued), `synced`, `failed`, `skipped` (format or size img.pro does not accept), `waiting` (a size img.pro makes later) or `delete` (a copy waiting to be deleted).
 
 Files are copied on demand. The rewriter looks up every media library URL a page shows; files among them that are still `idle` are queued, and the page keeps their server URLs until the copies exist. **Copy to img.pro** in the Media Library queues all of an image's files with priority.
 
@@ -61,7 +62,7 @@ A background worker, run by WP-Cron and by the settings page while it is open, w
 1. **Deletions**: removes img.pro copies of files that were deleted or replaced. It runs again right before uploads, so copies retired earlier in the same run are gone before their replacements count against the images the App keeps.
 2. **Scan**: walks the media library in batches and records every file as `idle`, then retires, also in batches, the rows of attachments deleted while the plugin was inactive whose files are gone.
 3. **Match**: after a reconnect, adopts images already in the App (same site label, path, byte size and MD5 hash) for files not copied yet, instead of uploading them again. Copies already queued for deletion are never adopted.
-4. **Upload**: `POST /v1/images` from disk, with an idempotency key per file version. For 24 hours img.pro answers a key that made an image with that image again, so a file sent again from scratch (Retry failed files, Copy to img.pro on a failed file, a copy lost from the App, a file rewritten in place at the same size and time, or an import that timed out at its website) counts a retry on its row, and the count is part of the key. An attempt that failed is retried with the same key, unless that key was first sent 20 hours ago or more: img.pro keeps a key's state for 24 hours, so an older key is replaced (a retry) before it is sent again. Files copied from the Media Library go first; files that failed before go after files not tried yet, and a file started over takes its old place among them again.
+4. **Copy**: sizes img.pro can make come from the full size's copy (see [below](#sizes-made-by-imgpro)); everything else is uploaded with `POST /v1/images` from disk, with an idempotency key per file version. For 24 hours img.pro answers a key that made an image with that image again, so a file sent again from scratch (Retry failed files, Copy to img.pro on a failed file, a copy lost from the App, a file rewritten in place at the same size and time, or an import that timed out at its website) counts a retry on its row, and the count is part of the key. An attempt that failed is retried with the same key, unless that key was first sent 20 hours ago or more: img.pro keeps a key's state for 24 hours, so an older key is replaced (a retry) before it is sent again. Files copied from the Media Library go first; files that failed before go after files not tried yet, and a file started over takes its old place among them again.
 
 Uploads are labelled `site`, `wp_id` and `wp_size`, with `wp_file`, `wp_bytes` and `wp_md5` in metadata. The site label is the home URL without its scheme, so several sites can share one App and each only lists or deletes its own images.
 
@@ -72,6 +73,26 @@ Sync pauses on `quota_exceeded`, a rejected key, a paused or blocked App, or one
 Once an hour the worker also checks that copies are still on img.pro, the ones confirmed longest ago first (up to 200, with `GET /v1/images?ids=` and, for ids it leaves out, `GET /v1/images/{id}`). A copy deleted in the App is queued to be copied again, under a new idempotency key. One whose processing failed is deleted and its file listed as failed, for Retry failed files to try again. A blocked one stops being served and is listed as staying on the server. A queued deletion from an earlier key whose copy is in another App's storage (the first path segment of its `src.img.pro` URL) is not sent, since that key's batch delete would report it deleted anyway: it is counted, and the settings page says once that those images stay in the old App.
 
 A run stops without touching anything when the site disconnects or connects another key while it is busy.
+
+#### Sizes made by img.pro
+
+`ImgPro_CDN_Files::get_source()` decides whether a file is simply its photo's full size made smaller: JPEG or WebP like the full size, not animated, not a lossless WebP (WordPress keeps the sizes of one lossless, and img.pro does not), the same shape by `wp_image_matches_ratio()`, no larger than the full size, from the same edit (`-e` and 13 digits in the name) and with no rotation left as a note in its metadata. `imgpro_cdn_make_size` can say no for more.
+
+Plugins also change the files WordPress made: a watermark on some sizes, or a crop by hand in the same shape. So `same_picture()` compares the size with the full size on disk before img.pro is asked: the mean brightness and color of each cell of a grid with 32 cells along the longer side, read with GD or Imagick. A size that differs is uploaded. Tried on 37 photos in 4 sizes, also compressed again down to quality 40 as an image optimizer might: no size 600 pixels wide or more was taken for changed, and at most 4 of 37 were at 225 and 300 pixels, which costs an upload each. It misses a mark that hardly shows, such as a white one on a white sky.
+
+For such a file the worker uploads the full size first, if it has no copy, and then asks for the full size's URL with `?w=` and the file's width. img.pro makes that picture once, counts one transformation and keeps it. The worker reads it and checks its dimensions (the height may differ by a pixel, which is how far the two round apart) before the row is `synced`. The plugin asks for no quality, so img.pro's own applies. A link to a size in rendered HTML gets `#image.jpg` behind the width, since many lightboxes tell an image link by its extension; browsers do not send it. `post_thumbnail_url` does not, because themes also put it in share links, where a fragment would cut off what follows. The row stores the full size's `imgpro_id` and the URL with its `?w=`. The "?" is what tells such a row from one with an image of its own: it is never deleted or checked on img.pro by itself, and it goes out of service with the full size's copy.
+
+Whether img.pro makes sizes for the App comes from `month.transforms` of `GET /v1/usage` (`ImgPro_CDN_Sync::sizes_state()`), read once per run that needs it:
+
+- `room` is true: sizes are made.
+- `room` is not true, and the plan includes some or the add-on is on: the month's are used up. A size img.pro made before is still free, so sizes of copied photos are asked for once; the rest become `waiting`, which page views do not queue again. The worker looks again in its hourly run, or sooner when it runs for new files (at most once in 15 minutes), and so do the settings page when it loads and **Try again now**.
+- Neither: the App has none, and every size is uploaded as a file of its own.
+
+A size img.pro does not make, or answers with other dimensions, is uploaded instead. After a server error the size waits the same way; after three it is uploaded.
+
+Sizes are read from `src.img.pro`, which the server may not reach even though `api.img.pro` answers. With no answer, or three server errors in a row, all sizes become `waiting` while uploads carry on, and each time the worker looks again it tries one, the one tried least. Any answer but a server error, a refusal too, ends this. A size tried three times is uploaded, and after a day all of them are; the settings page says why. When `WP_HTTP_BLOCK_EXTERNAL` blocks the address, they are uploaded at once. An App at a limit on its images still gets the sizes of photos it already has; a size it has to upload is remembered by using up its attempts for asking, and `resume()` gives them back.
+
+Sites that copied every size with an earlier version keep those copies.
 
 #### At a limit of the plan
 
@@ -87,7 +108,7 @@ Rewriting happens at render time on the frontend only. Database URLs are never c
 
 ```
 Before: https://yoursite.com/wp-content/uploads/2026/01/photo-1024x683.jpg
-After:  https://src.img.pro/4j2/abc12345.jpg
+After:  https://src.img.pro/4j2/abc12345.jpg?w=1024
 ```
 
 - `wp_get_attachment_image_attributes` rewrites `src` and `srcset` on images rendered by WordPress.
@@ -126,7 +147,7 @@ Copying is gated on the plugin's capability (`manage_imgpro_cdn` or `manage_opti
 - **Attachment details** (media modal) and the **edit screen** (Save box): the same status, a **Copy to img.pro** button that copies in place over admin-ajax, and **Copy img.pro URL**, which uses core's clipboard handlers.
 - A copy queues the image's files with priority and runs the worker for up to 8 seconds on those files only; whatever is left finishes in the background.
 
-There is no "copy everything" control: copying files no page shows would spend the App's images, and the month's new ones, on files nobody sees.
+There is no "copy everything" control: copying files no page shows would spend the App's images, and the month's new ones and transformations, on files nobody sees.
 
 ### Supported files
 
@@ -138,6 +159,7 @@ JPG, PNG, GIF, WebP, AVIF and HEIC up to 20,000,000 bytes. Anything else (SVG, B
 |------|------|---------|
 | `imgpro_cdn_site_label` | filter | Change the label used to scope this site's images in a shared App |
 | `imgpro_cdn_copy_remote_image` | filter | Return false to leave an image from another website alone (`bool`, URL) |
+| `imgpro_cdn_make_size` | filter | Return false to upload a size as it is instead of having img.pro make it (`bool`, file, attachment ID) |
 | `imgpro_cdn_api_base_url` | filter | Point the client at another img.pro API base URL |
 | `imgpro_cdn_api_error` | action | Fires on every failed API request (`WP_Error`, path) |
 | `imgpro_admin_allow_rewrite` | filter | Allow rewriting inside wp-admin |

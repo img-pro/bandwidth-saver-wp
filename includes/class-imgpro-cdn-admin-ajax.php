@@ -274,6 +274,12 @@ class ImgPro_CDN_Admin_Ajax {
         $this->sync->resume();
         delete_transient(ImgPro_CDN_Admin::USAGE_TRANSIENT);
 
+        // Queued here, so that the page sees work to do and starts on it
+        $usage = ImgPro_CDN_Admin::get_usage($this->settings);
+        if (is_array($usage)) {
+            ImgPro_CDN_Sync::release_sizes(ImgPro_CDN_Sync::sizes_state($usage));
+        }
+
         wp_send_json_success($this->status_payload());
     }
 
@@ -293,9 +299,14 @@ class ImgPro_CDN_Admin_Ajax {
         return [
             'connected'  => true,
             'status'     => $status,
+            'can_resume' => ImgPro_CDN_Admin::can_resume($status, $usage),
             'labels'     => ImgPro_CDN_Admin::status_labels($status),
             'images'     => is_array($usage) ? ImgPro_CDN_Admin::format_image_counts($usage) : null,
             'new_images' => ImgPro_CDN_Admin::format_month_counts($usage),
+            'transforms' => ImgPro_CDN_Admin::format_transform_counts($usage),
+            // Of no use while every image is being deleted, as on the page itself
+            'transforms_message' => $status['removing'] ? '' : ImgPro_CDN_Admin::transform_message($usage),
+            'unreachable_message' => ImgPro_CDN_Admin::unreachable_message($status, $usage),
         ];
     }
 }
