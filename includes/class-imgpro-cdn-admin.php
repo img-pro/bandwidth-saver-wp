@@ -545,16 +545,14 @@ class ImgPro_CDN_Admin {
     /**
      * Whether the project's plan can go past what it includes in a month
      *
-     * Growth and Unlimited. On img.pro, Start takes a spending limit too now,
-     * but it is not counted here: near its numbers it is warned even with a
-     * limit set.
+     * Every paid plan does, Start too since img.pro charges for it by the month.
      *
      * @since 2.1.0
      * @param array $usage Usage object.
      * @return bool
      */
     private static function takes_extras($usage) {
-        return in_array($usage['plan'] ?? '', ['growth', 'unlimited'], true);
+        return in_array($usage['plan'] ?? '', ['start', 'growth', 'unlimited'], true);
     }
 
     /**
@@ -571,7 +569,7 @@ class ImgPro_CDN_Admin {
      */
     private static function transform_step($usage, $spent) {
         if (!self::takes_extras($usage)) {
-            return __('For more, the project\'s Owner or an Admin can set or raise its spending limit in its Settings on img.pro.', 'bandwidth-saver');
+            return __('For more, the project\'s Owner or an Admin can upgrade it in its Settings on img.pro.', 'bandwidth-saver');
         }
         if (!$spent) {
             // There is money left, but the plan takes none now (a payment
@@ -719,7 +717,7 @@ class ImgPro_CDN_Admin {
         $on     = !empty($month['new_images']['add_on']);
         $limit  = (int) ($month['spending_limit_cents'] ?? 0);
         $spent  = self::spent($usage);
-        $larger = self::takes_extras($usage);
+        $paid   = self::takes_extras($usage);
 
         if ($on && $spent && $limit > 0) {
             /* translators: %s: Number of images. */
@@ -728,20 +726,16 @@ class ImgPro_CDN_Admin {
         } else {
             /* translators: %s: Number of new images the project's plan includes each month. */
             $reached = sprintf(_n('Your img.pro project has added its %s new image of this month.', 'Your img.pro project has added its %s new images of this month.', (int) $counts['limit'], 'bandwidth-saver'), number_format_i18n((int) $counts['limit']));
-            if ($larger && $on && !$spent) {
+            if ($paid && $on && !$spent) {
                 // The Uploads add-on is on and has money left, but the plan
                 // takes none now (a payment failed, say): only the day is sure
                 $step = '';
-            } elseif ($larger && $on) {
+            } elseif ($paid && $on) {
                 $step = __('To copy sooner, the project\'s Owner or an Admin can set a spending limit in its Settings on img.pro.', 'bandwidth-saver');
-            } elseif ($larger) {
+            } elseif ($paid) {
                 $step = $spent
                     ? __('To copy sooner, the project\'s Owner or an Admin can turn on the Uploads add-on and raise the spending limit in its Settings on img.pro.', 'bandwidth-saver')
                     : __('To copy sooner, the project\'s Owner or an Admin can turn on the Uploads add-on in its Settings on img.pro.', 'bandwidth-saver');
-            } elseif ('start' === ($usage['plan'] ?? '')) {
-                // The larger plans include the same new images, so only a
-                // spending limit helps
-                $step = __('To copy sooner, the project\'s Owner or an Admin can set a spending limit in its Settings on img.pro.', 'bandwidth-saver');
             } else {
                 $step = __('To copy sooner, the project\'s Owner or an Admin can upgrade it in its Settings on img.pro.', 'bandwidth-saver');
             }
@@ -967,7 +961,7 @@ class ImgPro_CDN_Admin {
                     <?php
                     printf(
                         /* translators: %s: Link to the img.pro dashboard. */
-                        esc_html__('Sign in at %s and open a project. A new account opens on its first one, and New project makes another. A project\'s first 100 images are free.', 'bandwidth-saver'),
+                        esc_html__('Sign in at %s and open a project. A new account starts with one, and New project makes another. A project\'s first 100 images are free.', 'bandwidth-saver'),
                         '<a href="' . esc_url(ImgPro_CDN_Settings::DASHBOARD_URL) . '">img.pro</a>'
                     );
                     ?>
