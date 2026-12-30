@@ -359,11 +359,11 @@ class ImgPro_CDN_Media {
                 $results[$id] = isset($unstored[$id]) ? 'failed' : 'unchanged';
                 continue;
             }
-            $images += $summary['copied'];
+            $images += $summary['images'];
 
             if ($summary['failed']) {
                 $results[$id] = 'failed';
-            } elseif ($summary['queued'] || $summary['idle']) {
+            } elseif ($summary['queued'] || $summary['waiting'] || $summary['idle']) {
                 $results[$id] = 'queued';
             } elseif ($summary['copied']) {
                 $results[$id] = 'copied';
@@ -791,6 +791,8 @@ class ImgPro_CDN_Media {
                 /* translators: 1: Number of sizes copied to img.pro, 2: Number of sizes of the image. */
                 $details[] = sprintf(_n('%1$s of %2$s size', '%1$s of %2$s sizes', $summary['total'], 'bandwidth-saver'), number_format_i18n($summary['copied']), number_format_i18n($summary['total']));
             }
+        } elseif ($summary['waiting']) {
+            $label = __('Queued', 'bandwidth-saver');
         } elseif ($summary['idle']) {
             $label = __('Not copied yet', 'bandwidth-saver');
             // Pages ask for copies only while they are served from img.pro
@@ -801,6 +803,10 @@ class ImgPro_CDN_Media {
             return ['label' => $stays, 'details' => array_filter([$summary['skipped_error']], 'strlen'), 'can_copy' => false];
         }
 
+        if ($summary['waiting']) {
+            /* translators: %s: Number of sizes. */
+            $details[] = sprintf(_n('%s size waits for img.pro to make it, and loads from your server until then.', '%s sizes wait for img.pro to make them, and load from your server until then.', $summary['waiting'], 'bandwidth-saver'), number_format_i18n($summary['waiting']));
+        }
         if ($summary['skipped']) {
             $details[] = trim(
                 /* translators: %s: Number of sizes. */
@@ -951,7 +957,8 @@ class ImgPro_CDN_Media {
         $content .= '<li>' . wp_kses(__('<strong>Not an image</strong> means a document, video, audio or other file. These always load from your server.', 'bandwidth-saver'), ['strong' => []]) . '</li>';
         $content .= '<li>' . wp_kses(__('<strong>Files not found</strong> means WordPress has no file recorded for the image in the uploads folder, so Bandwidth Saver cannot copy it. The image loads from its original address.', 'bandwidth-saver'), ['strong' => []]) . '</li>';
         $content .= '</ul>';
-        $content .= '<p>' . wp_kses(__('<strong>Copy to img.pro</strong> copies every size of an image now instead of waiting for a page. Each size counts as one image in your App. To copy several images, select them in list view and choose Copy to img.pro from Bulk actions.', 'bandwidth-saver'), ['strong' => []]) . '</p>';
+        $content .= '<p>' . wp_kses(__('<strong>Copy to img.pro</strong> copies every size of an image now instead of waiting for a page. To copy several images, select them in list view and choose Copy to img.pro from Bulk actions. This includes sizes no page shows, and each size img.pro makes uses one transformation of the month.', 'bandwidth-saver'), ['strong' => []]) . '</p>';
+        $content .= '<p>' . esc_html(ImgPro_CDN_Admin::sizes_text(null)) . '</p>';
         $content .= '<p>' . wp_kses(__('Bandwidth Saver changes images in post content, widgets, featured images and images output with wp_get_attachment_image(). For an image whose URL a theme or plugin reads directly, such as theme CSS or a social sharing image, copy it and use <strong>Copy img.pro URL</strong> in its details.', 'bandwidth-saver'), ['strong' => []]) . '</p>';
 
         get_current_screen()->add_help_tab([

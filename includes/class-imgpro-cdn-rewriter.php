@@ -365,8 +365,9 @@ class ImgPro_CDN_Rewriter {
             return $url;
         }
 
+        // A theme prints it anywhere, also as a link to the image
         $map = $this->lookup([$url]);
-        return isset($map[$url]) ? $map[$url] : $url;
+        return isset($map[$url]) ? ImgPro_CDN_Files::link_url($map[$url]) : $url;
     }
 
     /**
@@ -505,7 +506,7 @@ class ImgPro_CDN_Rewriter {
                 $is_srcset = 'href' === $name ? false : self::URL_ATTRIBUTES[$name];
                 $new_value = $this->replace_value($value, $is_srcset, $map);
                 if ($new_value !== $value) {
-                    $new_values[$name] = $new_value;
+                    $new_values[$name] = 'href' === $name ? ImgPro_CDN_Files::link_url($new_value) : $new_value;
                 }
             }
             if (empty($new_values)) {

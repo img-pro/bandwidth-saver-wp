@@ -24,7 +24,16 @@ if (!defined('ABSPATH')) {
  * - synced:  uploaded; `url` is served instead of the local file
  * - failed:  img.pro rejected the file or retries ran out
  * - skipped: format or size img.pro does not accept; stays on origin
+ * - waiting: a size img.pro makes, but not now (the month's transformations
+ *            are used up, say); asked for again later
  * - delete:  the local file is gone; its img.pro copy is queued for deletion
+ *
+ * A photo is uploaded once, at its full size. Its other sizes that show the
+ * whole picture are made by img.pro from that copy (see get_source()): such a
+ * row holds the full size's `imgpro_id`, and the full size's `url` with a
+ * width behind a "?", which no other copy's URL has. It is that "?" that
+ * tells the two kinds apart. Sizes img.pro cannot make are uploaded, one
+ * image each.
  *
  * Files are copied on demand: a file stays idle until a page shows it
  * (see get_urls()) or someone copies it from the Media Library, so files
@@ -49,7 +58,22 @@ class ImgPro_CDN_Files {
     const STATUS_SYNCED  = 'synced';
     const STATUS_FAILED  = 'failed';
     const STATUS_SKIPPED = 'skipped';
+    const STATUS_WAITING = 'waiting';
     const STATUS_DELETE  = 'delete';
+
+    /**
+     * Largest width or height img.pro makes a size at, in pixels
+     *
+     * @var int
+     */
+    const MAX_SIZE_PIXELS = 4096;
+
+    /**
+     * Cells along the longer side of the grid that compares two pictures
+     *
+     * @var int
+     */
+    const GRID_CELLS = 32;
 
     /**
      * Reasons the plugin itself gives for a file that is skipped or failed
@@ -685,7 +709,7 @@ class ImgPro_CDN_Files {
                 // Same path, new contents: replace the img.pro copy. A file
                 // that was copied or queued is in use, so its new version
                 // is queued at once instead of waiting for a page.
-                $in_use = in_array($row->status, [self::STATUS_SYNCED, self::STATUS_PENDING], true);
+                $in_use = in_array($row->status, [self::STATUS_SYNCED, self::STATUS_PENDING, self::STATUS_WAITING], true);
                 self::retire_row($row);
             }
 
@@ -868,15 +892,544 @@ class ImgPro_CDN_Files {
     }
 
     /**
+     * Whether a WebP file is animated
+     *
+     * An animated WebP has an extended header (VP8X) whose flags say so.
+     *
+     * @since 2.1.0
+     * @param string $path Absolute path.
+     * @return bool
+     */
+    private static function is_animated_webp($path) {
+        $head = is_readable($path) ? file_get_contents($path, false, null, 0, 21) : false;
+        return is_string($head) && 21 === strlen($head)
+            && 'RIFF' === substr($head, 0, 4) && 'WEBPVP8X' === substr($head, 8, 8)
+            && 0 !== (ord($head[20]) & 0x02);
+    }
+
+    /**
+     * The full size img.pro can make a file from, and the size to ask for
+     *
+     * img.pro makes a size by scaling the whole picture, so this is for files
+     * that are exactly that: the full size, smaller. By WordPress's own rule
+     * (wp_image_matches_ratio()) the shapes must match, which leaves out
+     * cropped thumbnails, and by its rule for srcset both must come from the
+     * same edit. Everything else is uploaded as its own image:
+     *
+     * - a size of a very tall picture that is larger than its "-scaled" full
+     *   size, since WordPress makes sizes from the original;
+     * - a picture whose rotation is still only a note in its file, since
+     *   img.pro turns it upright and WordPress's sizes may not be;
+     * - PNG, GIF and AVIF, animated pictures, and a size in another format
+     *   than the full size.
+     *
+     * A plugin may also have changed the size's file: see same_picture().
+     *
+     * @since 2.1.0
+     * @param object $row Table row.
+     * @return array{row: object, width: int, height: int}|null The full
+     *                     size's row, and the file's own width and height.
+     */
+    public static function get_source($row) {
+        $attachment_id = (int) $row->attachment_id;
+        if (!empty($row->remote) || !$attachment_id) {
+            return null;
+        }
+
+        $metadata = wp_get_attachment_metadata($attachment_id);
+        $main     = (string) key(self::get_attachment_files($attachment_id, $metadata));
+        if ('' === $main || $main === $row->file || !is_array($metadata) || empty($metadata['width']) || empty($metadata['height'])) {
+            return null;
+        }
+
+        $format = self::get_format($row->file);
+        if (!in_array($format, ['jpg', 'webp'], true) || self::get_format($main) !== $format) {
+            return null;
+        }
+        if ((int) ($metadata['image_meta']['orientation'] ?? 0) > 1 || self::get_edit($row->file) !== self::get_edit($main)) {
+            return null;
+        }
+
+        $name = wp_basename($row->file);
+        $size = null;
+        foreach ((array) ($metadata['sizes'] ?? []) as $entry) {
+            if (is_array($entry) && isset($entry['file']) && wp_basename((string) $entry['file']) === $name) {
+                $size = $entry;
+                break;
+            }
+        }
+        // No size any more: a file of an earlier edit, which posts still show
+        if (null === $size || dirname($row->file) !== dirname($main)) {
+            return null;
+        }
+
+        $width  = (int) ($size['width'] ?? 0);
+        $height = (int) ($size['height'] ?? 0);
+        if ($width < 1 || $height < 1
+            || $width > min(self::MAX_SIZE_PIXELS, (int) $metadata['width']) || $height > min(self::MAX_SIZE_PIXELS, (int) $metadata['height'])
+            || !wp_image_matches_ratio((int) $metadata['width'], (int) $metadata['height'], $width, $height)
+            || ('webp' === $format && self::is_animated_webp(self::get_basedir() . '/' . $main))) {
+            return null;
+        }
+
+        $source = self::get_by_file($main);
+        // Two attachments can share files, so the full size of one may itself
+        // be a size of another
+        if (!$source || !empty($source->remote) || self::is_size_url($source->url)) {
+            return null;
+        }
+
+        /**
+         * Filter whether img.pro makes a size from the full size
+         *
+         * Return false to upload the file itself, for a size that has to
+         * stay exactly as it is on the server.
+         *
+         * @since 2.1.0
+         * @param bool   $make          Whether img.pro makes it.
+         * @param string $file          The size's path in the uploads folder.
+         * @param int    $attachment_id Attachment ID.
+         */
+        if (!apply_filters('imgpro_cdn_make_size', true, $row->file, $attachment_id)) {
+            return null;
+        }
+
+        return ['row' => $source, 'width' => $width, 'height' => $height];
+    }
+
+    /**
+     * Whether a size still shows what its full size shows
+     *
+     * Plugins change the files WordPress made: they stamp a watermark on some
+     * sizes, or cut a size again by hand, in the same shape. Few leave a note
+     * where it can be found, so the two pictures are compared, as the mean
+     * color of the cells of a grid. Resizing and compressing barely move the
+     * brightness of a cell, and move its color more, so color gets more room.
+     * When in doubt the size is uploaded, which costs one image; a watermark
+     * lost would cost the site more.
+     *
+     * Intentional: the full size is the file on disk, which may have changed
+     * since it was copied when a tool rewrote it without telling WordPress.
+     * Such a change is noticed when WordPress next updates the image, as for
+     * any copy (see reconcile_attachment()). It is mostly an image optimizer,
+     * whose picture is the same, so it is no reason to upload every size.
+     *
+     * @since 2.1.0
+     * @param object $row    The size's row.
+     * @param object $source The full size's row.
+     * @return bool False when they differ, or cannot be read.
+     */
+    public static function same_picture($row, $source) {
+        // Image Watermark's note: some of its marks are too faint to see here
+        if (get_post_meta((int) $row->attachment_id, 'iw-is-watermarked', true)) {
+            return false;
+        }
+
+        $path = self::get_basedir() . '/' . $row->file;
+        $size = is_readable($path) ? wp_getimagesize($path) : false;
+        if (!$size || $size[0] < 1 || $size[1] < 1) {
+            return false;
+        }
+        $long    = max($size[0], $size[1]);
+        $columns = max(1, (int) round(self::GRID_CELLS * $size[0] / $long));
+        $rows    = max(1, (int) round(self::GRID_CELLS * $size[1] / $long));
+
+        // The sizes of a photo come one after another: read its full size once
+        static $full = ['', []];
+        $key = $source->file . '|' . $source->file_mtime . '|' . $columns . 'x' . $rows;
+        if ($full[0] !== $key) {
+            $full = [$key, self::get_grid(self::get_basedir() . '/' . $source->file, $columns, $rows)];
+        }
+        $grid = self::get_grid($path, $columns, $rows);
+        if (empty($grid) || count($grid) !== count($full[1])) {
+            return false;
+        }
+
+        // Where a cell is only a few pixels wide, rounding the size's height
+        // moves an edge by a good part of one
+        $slack = max(1, 16 * self::GRID_CELLS / $long);
+        foreach (array_chunk($grid, 3) as $i => $cell) {
+            $red    = $cell[0] - $full[1][3 * $i];
+            $green  = $cell[1] - $full[1][3 * $i + 1];
+            $blue   = $cell[2] - $full[1][3 * $i + 2];
+            $bright = abs(0.299 * $red + 0.587 * $green + 0.114 * $blue);
+            if ($bright > 3.5 * $slack || max(abs($red), abs($green), abs($blue)) > 12 * $slack) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Mean color of each cell of a grid laid over an image
+     *
+     * With GD, or with Imagick where GD cannot read the file or the memory
+     * it needs is not there. WordPress needs one of them to make sizes.
+     *
+     * @since 2.1.0
+     * @param string $path    Absolute path.
+     * @param int    $columns Cells across.
+     * @param int    $rows    Cells down.
+     * @return int[] Red, green and blue of each cell, 0 to 255; empty when the
+     *               file cannot be read.
+     */
+    private static function get_grid($path, $columns, $rows) {
+        $size = is_readable($path) ? wp_getimagesize($path) : false;
+        if (!$size) {
+            return [];
+        }
+
+        wp_raise_memory_limit('image');
+        $limit  = wp_convert_hr_to_bytes((string) ini_get('memory_limit'));
+        $needed = $size[0] * $size[1] * 5 + (int) filesize($path) + 8 * MB_IN_BYTES;
+        // Without GD its constants are missing too, which PHP 8 dies of
+        $reads  = function_exists('imagetypes') && (imagetypes() & (IMAGETYPE_WEBP === $size[2] ? IMG_WEBP : IMG_JPG));
+        $colors = [];
+
+        if ($reads && ($limit <= 0 || $limit - memory_get_usage(true) > $needed)) {
+            // A damaged file only warns, like in core's editor
+            $image = @imagecreatefromstring(file_get_contents($path)); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+            $small = $image ? imagecreatetruecolor($columns, $rows) : false;
+            if ($small && imagecopyresampled($small, $image, 0, 0, 0, 0, $columns, $rows, imagesx($image), imagesy($image))) {
+                for ($i = 0; $i < $columns * $rows; $i++) {
+                    $color = imagecolorat($small, $i % $columns, intdiv($i, $columns));
+                    array_push($colors, ($color >> 16) & 0xFF, ($color >> 8) & 0xFF, $color & 0xFF);
+                }
+            }
+            if ($colors) {
+                return $colors;
+            }
+        }
+
+        if (class_exists('Imagick', false)) {
+            try {
+                $image = new Imagick($path);
+                $image->resizeImage($columns, $rows, Imagick::FILTER_BOX, 1);
+                $colors = array_map('intval', $image->exportImagePixels(0, 0, $columns, $rows, 'RGB', Imagick::PIXEL_CHAR));
+                $image->clear();
+            } catch (Throwable $e) {
+                // Also an Error, where a host turned some of its methods off
+                return [];
+            }
+        }
+        return $colors;
+    }
+
+    /**
+     * A file's format by its extension, with one name for JPEG
+     *
+     * @since 2.1.0
+     * @param string $file Path.
+     * @return string
+     */
+    private static function get_format($file) {
+        $extension = strtolower(pathinfo((string) $file, PATHINFO_EXTENSION));
+        return in_array($extension, ['jpeg', 'jpe'], true) ? 'jpg' : $extension;
+    }
+
+    /**
+     * The edit a file belongs to, which WordPress writes in its name
+     *
+     * @since 2.1.0
+     * @param string $file Path.
+     * @return string Empty for a file nobody edited.
+     */
+    private static function get_edit($file) {
+        return preg_match('/-e[0-9]{13}/', wp_basename((string) $file), $match) ? $match[0] : '';
+    }
+
+    /**
+     * Address of a size img.pro makes from a copy
+     *
+     * One parameter, so the address has no "&", which some themes' CSS and
+     * core's Cover block print encoded. The height follows from the width.
+     *
+     * @since 2.1.0
+     * @param string $url   img.pro URL of the full size's copy.
+     * @param int    $width Width in pixels.
+     * @return string
+     */
+    public static function size_url($url, $width) {
+        return $url . '?w=' . (int) $width;
+    }
+
+    /**
+     * An img.pro URL for where its ending may be read, such as a link
+     *
+     * Many lightboxes tell that a link opens an image by the extension it
+     * ends in, which a size img.pro makes hides behind its width. A fragment
+     * brings it back; browsers never send it, so it is the same picture.
+     *
+     * @since 2.1.0
+     * @param string $url img.pro URL.
+     * @return string
+     */
+    public static function link_url($url) {
+        $extension = self::is_size_url($url) ? pathinfo((string) wp_parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION) : '';
+        return '' === $extension ? $url : $url . '#.' . $extension;
+    }
+
+    /**
+     * Whether an img.pro URL is a size img.pro makes from another copy
+     *
+     * @since 2.1.0
+     * @param string|null $url img.pro URL.
+     * @return bool
+     */
+    public static function is_size_url($url) {
+        return false !== strpos((string) $url, '?');
+    }
+
+    /**
+     * Record a size img.pro made
+     *
+     * The full size's copy may have been retired or lost while the size was
+     * made. Its sizes were taken out of service then (see reset_sizes()), so
+     * the copy is looked at once more after this one joined them.
+     *
+     * @since 2.1.0
+     * @param object $row    Table row.
+     * @param object $source The full size's row.
+     * @param string $url    Address of the size.
+     * @return bool|null Whether the size is served; null when the database
+     *                   refused the change, even on a second try.
+     */
+    public static function mark_made($row, $source, $url) {
+        global $wpdb;
+        // A deadlock or a lock wait is worth one more try
+        for ($try = 0; $try < 2; $try++) {
+            $updated = $wpdb->query(
+                $wpdb->prepare(
+                    'UPDATE %i SET status = %s, imgpro_id = %s, url = %s, attempts = 0, sent_at = NULL, error = NULL, updated_at = %s WHERE id = %d AND status IN (%s, %s, %s)',
+                    self::table(),
+                    self::STATUS_SYNCED,
+                    (string) $source->imgpro_id,
+                    esc_url_raw($url),
+                    current_time('mysql', true),
+                    (int) $row->id,
+                    self::STATUS_IDLE,
+                    self::STATUS_PENDING,
+                    self::STATUS_WAITING
+                )
+            );
+            if (false !== $updated) {
+                break;
+            }
+        }
+        if ($updated) {
+            $same = $wpdb->get_var(
+                $wpdb->prepare('SELECT 1 FROM %i WHERE id = %d AND status = %s AND imgpro_id = %s', self::table(), (int) $source->id, self::STATUS_SYNCED, (string) $source->imgpro_id)
+            );
+            if (!$same) {
+                self::reset_sizes((string) $source->imgpro_id);
+                $updated = 0;
+            }
+        }
+        self::flush_cache([(string) $row->file]);
+        return false === $updated ? null : $updated > 0;
+    }
+
+    /**
+     * Take the sizes made from a copy out of service, along with the copy
+     *
+     * They were in use, so they are queued at once: img.pro makes them again
+     * from the photo's next copy, or they are uploaded when it gets none.
+     * Each counts a retry, like any file sent again from scratch.
+     *
+     * @since 2.1.0
+     * @param string $imgpro_id Id of the full size's copy.
+     * @param string $status    STATUS_PENDING, or STATUS_SKIPPED for a copy img.pro blocked.
+     * @param string $error     Reason code for a skipped size.
+     * @return int Sizes taken out of service.
+     */
+    private static function reset_sizes($imgpro_id, $status = self::STATUS_PENDING, $error = '') {
+        global $wpdb;
+
+        $table = self::table();
+        $files = (array) $wpdb->get_col(
+            $wpdb->prepare('SELECT file FROM %i WHERE imgpro_id = %s AND status = %s AND INSTR(url, %s) > 0', $table, (string) $imgpro_id, self::STATUS_SYNCED, '?')
+        );
+        if (empty($files)) {
+            return 0;
+        }
+        // A deadlock or a lock wait is worth one more try; what still fails
+        // is found by reset_orphan_sizes()
+        for ($try = 0; $try < 2; $try++) {
+            $reset = $wpdb->query(
+                $wpdb->prepare(
+                    'UPDATE %i SET status = %s, imgpro_id = NULL, url = NULL, priority = 0, attempts = 0, retries = retries + 1, sent_at = NULL, error = NULLIF(%s, %s), updated_at = %s WHERE imgpro_id = %s AND status = %s AND INSTR(url, %s) > 0',
+                    $table,
+                    $status,
+                    $error,
+                    '',
+                    current_time('mysql', true),
+                    (string) $imgpro_id,
+                    self::STATUS_SYNCED,
+                    '?'
+                )
+            );
+            if (false !== $reset) {
+                break;
+            }
+        }
+        self::flush_cache($files);
+        return (int) $reset;
+    }
+
+    /**
+     * Take sizes out of service whose full size no longer serves their copy
+     *
+     * They go with the copy (see reset_sizes()), unless the request died or
+     * the database refused the change just then. Nothing else would find
+     * them: they are not checked on img.pro one by one.
+     *
+     * @since 2.1.0
+     * @return int Sizes queued again.
+     */
+    public static function reset_orphan_sizes() {
+        global $wpdb;
+        $ids = (array) $wpdb->get_col(
+            $wpdb->prepare(
+                'SELECT DISTINCT s.imgpro_id FROM %i s LEFT JOIN %i f ON f.imgpro_id = s.imgpro_id AND f.status = %s AND INSTR(f.url, %s) = 0 WHERE s.status = %s AND INSTR(s.url, %s) > 0 AND f.id IS NULL LIMIT 100',
+                self::table(),
+                self::table(),
+                self::STATUS_SYNCED,
+                '?',
+                self::STATUS_SYNCED,
+                '?'
+            )
+        );
+        return array_sum(array_map([__CLASS__, 'reset_sizes'], $ids));
+    }
+
+    /**
+     * Set a size aside until img.pro can make it
+     *
+     * @since 2.1.0
+     * @param object $row      Table row.
+     * @param int    $attempts Attempts it keeps (see ImgPro_CDN_Sync::SIZE_ATTEMPTS).
+     * @return void
+     */
+    public static function mark_waiting($row, $attempts = 0) {
+        global $wpdb;
+        $wpdb->query(
+            $wpdb->prepare(
+                'UPDATE %i SET status = %s, attempts = %d, error = NULL, updated_at = %s WHERE id = %d AND status IN (%s, %s)',
+                self::table(),
+                self::STATUS_WAITING,
+                (int) $attempts,
+                current_time('mysql', true),
+                (int) $row->id,
+                self::STATUS_IDLE,
+                self::STATUS_PENDING
+            )
+        );
+    }
+
+    /**
+     * Queue the sizes that were set aside
+     *
+     * @since 2.1.0
+     * @param bool $one Only one of them, to try whether img.pro's sizes can
+     *                  be reached again: the one tried least, so that a size
+     *                  that is itself at fault does not hold up the others.
+     * @return int Sizes queued.
+     */
+    public static function release_waiting($one = false) {
+        global $wpdb;
+        if ($one) {
+            $id = (int) $wpdb->get_var(
+                $wpdb->prepare('SELECT id FROM %i WHERE status = %s ORDER BY attempts ASC, id ASC LIMIT 1', self::table(), self::STATUS_WAITING)
+            );
+            return (int) $wpdb->query(
+                $wpdb->prepare(
+                    'UPDATE %i SET status = %s, updated_at = %s WHERE id = %d AND status = %s',
+                    self::table(),
+                    self::STATUS_PENDING,
+                    current_time('mysql', true),
+                    $id,
+                    self::STATUS_WAITING
+                )
+            );
+        }
+        return (int) $wpdb->query(
+            $wpdb->prepare(
+                'UPDATE %i SET status = %s, updated_at = %s WHERE status = %s',
+                self::table(),
+                self::STATUS_PENDING,
+                current_time('mysql', true),
+                self::STATUS_WAITING
+            )
+        );
+    }
+
+    /**
+     * Give sizes set for upload during a pause all their attempts
+     *
+     * A size img.pro does not make has to be uploaded, which an App at a
+     * limit on its images cannot take. The worker then uses up the attempts
+     * for asking img.pro, so that it is not compared and asked for again in
+     * every run (see ImgPro_CDN_Sync::pending_sizes_step()). They were never
+     * sent, and have no error.
+     *
+     * @since 2.1.0
+     * @return void
+     */
+    public static function restore_attempts() {
+        global $wpdb;
+        $wpdb->query(
+            $wpdb->prepare(
+                'UPDATE %i SET attempts = 0 WHERE status = %s AND attempts >= %d AND remote = 0 AND error IS NULL AND sent_at IS NULL',
+                self::table(),
+                self::STATUS_PENDING,
+                ImgPro_CDN_Sync::SIZE_ATTEMPTS
+            )
+        );
+    }
+
+    /**
+     * Queued sizes of photos whose full size is copied
+     *
+     * What img.pro can still make for an App that takes no new images. Most
+     * of them may be sizes it cannot make, which stay queued, so a run goes
+     * on from the last one it looked at.
+     *
+     * @since 2.1.0
+     * @param int $limit Maximum rows.
+     * @param int $after Row ID to go on from.
+     * @return object[]
+     */
+    public static function get_pending_sizes($limit, $after) {
+        global $wpdb;
+
+        return (array) $wpdb->get_results(
+            $wpdb->prepare(
+                'SELECT r.* FROM %i r WHERE r.status = %s AND r.remote = 0 AND r.size_name <> %s AND r.id > %d AND EXISTS (SELECT 1 FROM %i f WHERE f.attachment_id = r.attachment_id AND f.size_name = %s AND f.status = %s) ORDER BY r.id ASC LIMIT %d',
+                self::table(),
+                self::STATUS_PENDING,
+                'full',
+                (int) $after,
+                self::table(),
+                'full',
+                self::STATUS_SYNCED,
+                (int) $limit
+            )
+        );
+    }
+
+    /**
      * Take a row out of service
      *
-     * Rows with an img.pro copy become deletion rows; the rest are removed.
+     * Rows with an img.pro copy become deletion rows; the rest are removed,
+     * and so is a size img.pro made, whose image is the full size's. When it
+     * is the full size that goes, the sizes made from it are queued again.
      * Decided by the row as stored, not as the caller read it: the worker
      * may have copied the file since, and that copy must be queued for
      * deletion rather than forgotten in the App.
      *
-     * Only the worker changes a row's copy meanwhile: mark_synced() gives it
-     * one, and mark_lost() or mark_processing_failed() takes it away. Removing first means a removed row
+     * Only the worker changes a row's copy meanwhile: mark_synced() or
+     * mark_made() gives it one, and mark_lost() or mark_processing_failed()
+     * takes it away. Removing first means a removed row
      * never becomes synced (the worker then queues its new copy for
      * deletion). When neither statement matched, the copy changed between
      * them, so they run again; a row already gone or retired matches
@@ -895,20 +1448,24 @@ class ImgPro_CDN_Files {
         $table = self::table();
 
         for ($pass = 0; $pass < 3; $pass++) {
-            if ($wpdb->query($wpdb->prepare('DELETE FROM %i WHERE id = %d AND imgpro_id IS NULL', $table, (int) $row->id))) {
+            if ($wpdb->query($wpdb->prepare('DELETE FROM %i WHERE id = %d AND (imgpro_id IS NULL OR INSTR(url, %s) > 0)', $table, (int) $row->id, '?'))) {
                 break;
             }
             $converted = $wpdb->query(
                 $wpdb->prepare(
-                    'UPDATE %i SET file_hash = NULL, status = %s, attempts = 0, error = NULL, updated_at = %s WHERE id = %d AND imgpro_id IS NOT NULL AND status <> %s',
+                    'UPDATE %i SET file_hash = NULL, status = %s, attempts = 0, error = NULL, updated_at = %s WHERE id = %d AND imgpro_id IS NOT NULL AND (url IS NULL OR INSTR(url, %s) = 0) AND status <> %s',
                     $table,
                     self::STATUS_DELETE,
                     current_time('mysql', true),
                     (int) $row->id,
+                    '?',
                     self::STATUS_DELETE
                 )
             );
             if ($converted) {
+                // Until this, the copy's sizes still show, and so it is not
+                // deleted yet (see get_deletions())
+                self::reset_sizes((string) $wpdb->get_var($wpdb->prepare('SELECT imgpro_id FROM %i WHERE id = %d', $table, (int) $row->id)));
                 break;
             }
             if (!$wpdb->get_var($wpdb->prepare('SELECT 1 FROM %i WHERE id = %d AND status <> %s', $table, (int) $row->id, self::STATUS_DELETE))) {
@@ -1190,8 +1747,8 @@ class ImgPro_CDN_Files {
 
         $imgpro_id = substr((string) $imgpro_id, 0, 64);
 
-        // Only while the file is still not copied: idle or queued, whichever
-        // it is now (a page can queue it while the adopt step matches it).
+        // Only while the file is still not copied: idle, queued or waiting,
+        // whichever it is now (a page can queue it while the adopt step matches it).
         // A retired row is deleted or becomes a deletion row, so it never
         // matches. An image from another website whose import failed (its
         // website is gone, say) takes a copy made earlier, too.
@@ -1199,7 +1756,7 @@ class ImgPro_CDN_Files {
         for ($try = 0; $try < 2; $try++) {
             $updated = $wpdb->query(
                 $wpdb->prepare(
-                    'UPDATE %i SET status = %s, imgpro_id = %s, url = %s, attempts = 0, sent_at = NULL, error = NULL, updated_at = %s WHERE id = %d AND (status IN (%s, %s) OR (remote = %d AND status = %s))',
+                    'UPDATE %i SET status = %s, imgpro_id = %s, url = %s, attempts = 0, sent_at = NULL, error = NULL, updated_at = %s WHERE id = %d AND (status IN (%s, %s, %s) OR (remote = %d AND status = %s))',
                     self::table(),
                     self::STATUS_SYNCED,
                     $imgpro_id,
@@ -1208,6 +1765,7 @@ class ImgPro_CDN_Files {
                     (int) $row->id,
                     self::STATUS_IDLE,
                     self::STATUS_PENDING,
+                    self::STATUS_WAITING,
                     1,
                     self::STATUS_FAILED
                 )
@@ -1318,7 +1876,8 @@ class ImgPro_CDN_Files {
      * Copies whose presence on img.pro was confirmed longest ago
      *
      * A synced row's updated_at is when its copy was last confirmed (or
-     * made).
+     * made). Sizes img.pro made are left out: they are there as long as the
+     * full size's copy is, and are taken out of service with it.
      *
      * @param int   $limit   Maximum rows.
      * @param int[] $exclude Row IDs to leave out (checked already in this run).
@@ -1331,8 +1890,8 @@ class ImgPro_CDN_Files {
 
         return (array) $wpdb->get_results(
             $wpdb->prepare(
-                'SELECT id, attachment_id, file, imgpro_id, url, remote, status FROM %i WHERE status = %s AND imgpro_id IS NOT NULL AND id NOT IN (' . implode(',', array_fill(0, count($exclude), '%d')) . ') ORDER BY updated_at ASC, id ASC LIMIT %d',
-                array_merge([self::table(), self::STATUS_SYNCED], $exclude, [(int) $limit])
+                'SELECT id, attachment_id, file, imgpro_id, url, remote, status FROM %i WHERE status = %s AND imgpro_id IS NOT NULL AND INSTR(url, %s) = 0 AND id NOT IN (' . implode(',', array_fill(0, count($exclude), '%d')) . ') ORDER BY updated_at ASC, id ASC LIMIT %d',
+                array_merge([self::table(), self::STATUS_SYNCED, '?'], $exclude, [(int) $limit])
             )
         );
     }
@@ -1362,7 +1921,8 @@ class ImgPro_CDN_Files {
      *
      * The file was in use, so it is queued at once rather than left for a
      * page to ask for, under a new idempotency key (see requeue()): the old
-     * key would get the lost image back.
+     * key would get the lost image back. The sizes made from the copy are
+     * gone with it, and are queued too.
      *
      * @param object $row Table row as read.
      * @return bool|null Whether the row was still that copy; null when the
@@ -1370,6 +1930,7 @@ class ImgPro_CDN_Files {
      */
     public static function mark_lost($row) {
         global $wpdb;
+        $sizes = self::reset_sizes((string) $row->imgpro_id);
         // A deadlock or a lock wait is worth one more try
         for ($try = 0; $try < 2; $try++) {
             $updated = $wpdb->query(
@@ -1390,13 +1951,14 @@ class ImgPro_CDN_Files {
             }
         }
         self::flush_cache([(string) $row->file]);
-        return false === $updated ? null : $updated > 0;
+        return false === $updated ? null : $updated + $sizes > 0;
     }
 
     /**
      * A copy img.pro blocked: stop serving it, and leave the file where it is
      *
-     * The id is kept, so the copy is deleted along with the file.
+     * The id is kept, so the copy is deleted along with the file. The sizes
+     * made from it stay on the server too, and name no copy.
      *
      * @param object $row Table row as read.
      * @return bool|null Whether the row was still that copy; null when the
@@ -1404,6 +1966,7 @@ class ImgPro_CDN_Files {
      */
     public static function mark_blocked($row) {
         global $wpdb;
+        $sizes = self::reset_sizes((string) $row->imgpro_id, self::STATUS_SKIPPED, self::reason(self::REASON_BLOCKED));
         // A deadlock or a lock wait is worth one more try
         for ($try = 0; $try < 2; $try++) {
             $updated = $wpdb->query(
@@ -1423,7 +1986,7 @@ class ImgPro_CDN_Files {
             }
         }
         self::flush_cache([(string) $row->file]);
-        return false === $updated ? null : $updated > 0;
+        return false === $updated ? null : $updated + $sizes > 0;
     }
 
     /**
@@ -1433,7 +1996,8 @@ class ImgPro_CDN_Files {
      * Uploading it again would most likely fail the same way, every hour,
      * so the file waits for Retry failed files, which tries it under a new
      * idempotency key. The failed image is deleted separately (lists leave
-     * it out, so nothing else would find it).
+     * it out, so nothing else would find it). The sizes made from it are
+     * queued, and are uploaded now that the full size has no copy.
      *
      * @param object $row Table row as read.
      * @return bool|null Whether the row was still that copy; null when the
@@ -1441,6 +2005,7 @@ class ImgPro_CDN_Files {
      */
     public static function mark_processing_failed($row) {
         global $wpdb;
+        $sizes = self::reset_sizes((string) $row->imgpro_id);
         // A deadlock or a lock wait is worth one more try
         for ($try = 0; $try < 2; $try++) {
             $updated = $wpdb->query(
@@ -1461,7 +2026,7 @@ class ImgPro_CDN_Files {
             }
         }
         self::flush_cache([(string) $row->file]);
-        return false === $updated ? null : $updated > 0;
+        return false === $updated ? null : $updated + $sizes > 0;
     }
 
     /**
@@ -1877,8 +2442,8 @@ class ImgPro_CDN_Files {
             // the worker settled meanwhile keeps its new status
             $wpdb->query(
                 $wpdb->prepare(
-                    'UPDATE %i SET status = %s, priority = %d, attempts = %d, updated_at = %s WHERE status IN (%s, %s) AND file_hash IN (' . implode(',', array_fill(0, count($chunk), '%s')) . ')',
-                    array_merge([$table, self::STATUS_PENDING, 1, 0, $now, self::STATUS_IDLE, self::STATUS_PENDING], $chunk)
+                    'UPDATE %i SET status = %s, priority = %d, attempts = %d, updated_at = %s WHERE status IN (%s, %s, %s) AND file_hash IN (' . implode(',', array_fill(0, count($chunk), '%s')) . ')',
+                    array_merge([$table, self::STATUS_PENDING, 1, 0, $now, self::STATUS_IDLE, self::STATUS_PENDING, self::STATUS_WAITING], $chunk)
                 )
             );
             $queued += (int) $wpdb->get_var(
@@ -1904,9 +2469,11 @@ class ImgPro_CDN_Files {
      *
      * @param int[] $attachment_ids Attachment IDs.
      * @return array Map of attachment ID => summary: counts per status
-     *               (copied, queued, idle, failed, skipped, total), the
-     *               latest failure and skip reasons, the img.pro URL of the
-     *               full size once copied, and whether it is an image.
+     *               (copied, queued, waiting, idle, failed, skipped, total),
+     *               the App images those copies are (`images`: a size img.pro
+     *               made is none), the latest failure and skip reasons, the
+     *               img.pro URL of the full size once copied, and whether it
+     *               is an image.
      */
     public static function get_summaries($attachment_ids) {
         global $wpdb;
@@ -1940,6 +2507,7 @@ class ImgPro_CDN_Files {
         $statuses = [
             self::STATUS_SYNCED  => 'copied',
             self::STATUS_PENDING => 'queued',
+            self::STATUS_WAITING => 'waiting',
             self::STATUS_IDLE    => 'idle',
             self::STATUS_FAILED  => 'failed',
             self::STATUS_SKIPPED => 'skipped',
@@ -1949,7 +2517,9 @@ class ImgPro_CDN_Files {
         foreach ($files_by_id as $attachment_id => list($is_image, $files)) {
             $summary = [
                 'copied'        => 0,
+                'images'        => 0,
                 'queued'        => 0,
+                'waiting'       => 0,
                 'idle'          => 0,
                 'failed'        => 0,
                 'skipped'       => 0,
@@ -1976,6 +2546,9 @@ class ImgPro_CDN_Files {
                     $error = self::reason(self::REASON_FORMAT);
                 }
                 $summary[$key]++;
+                if ('copied' === $key && !self::is_size_url($row->url)) {
+                    $summary['images']++;
+                }
 
                 if ('failed' === $key && (string) $row->updated_at >= $failed_at) {
                     $failed_at               = (string) $row->updated_at;
@@ -2007,7 +2580,7 @@ class ImgPro_CDN_Files {
         $table = self::table();
 
         $counts = array_fill_keys(
-            [self::STATUS_IDLE, self::STATUS_PENDING, self::STATUS_SYNCED, self::STATUS_FAILED, self::STATUS_SKIPPED, self::STATUS_DELETE],
+            [self::STATUS_IDLE, self::STATUS_PENDING, self::STATUS_WAITING, self::STATUS_SYNCED, self::STATUS_FAILED, self::STATUS_SKIPPED, self::STATUS_DELETE],
             0
         );
 
