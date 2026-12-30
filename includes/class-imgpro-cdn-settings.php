@@ -99,7 +99,8 @@ class ImgPro_CDN_Settings {
     const PRICING_URL = 'https://img.pro/product/pricing';
 
     /**
-     * img.pro Billing, where the App's Owner or an Admin changes its plan
+     * img.pro Billing, which opens the Settings of an App, where its Owner
+     * or an Admin changes its plan
      *
      * @since 2.0.0
      * @var string

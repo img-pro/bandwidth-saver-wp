@@ -14,7 +14,7 @@ Bandwidth Saver serves the images on your public pages from your own img.pro App
 - **Bring your own img.pro App.** Each site pastes an API key from an App it owns. Storage, limits and billing live in img.pro.
 - **Copied on demand.** Only files pages show are uploaded, so files nothing uses never count against the App's limits. The Media Library can copy any image ahead of time, and images posts load from other websites are imported by their address.
 - **Uploads from disk.** Files are read from the uploads folder, so staging, password-protected and local sites work.
-- **One upload per photo.** A JPEG or WebP photo is uploaded at its full size, and img.pro makes the sizes WordPress generated from it with URL transformations.
+- **One upload per photo.** On a paid plan, a JPEG or WebP photo is uploaded at its full size, and img.pro makes the sizes WordPress generated from it with URL transformations.
 - **WordPress stays in charge.** Every size is served at the dimensions WordPress gave it. Sizes that are not simply the full size made smaller (crops, PNGs, GIFs, AVIFs) are uploaded unchanged. img.pro serves its re-encoded copy in the same format (HEIC as JPEG), without metadata. Animated PNGs stay on the server, because img.pro serves PNGs as still images.
 - **Safe fallback.** Images not copied yet keep their server URLs, and every rewritten image falls back to its server URL if img.pro does not answer.
 
@@ -43,9 +43,9 @@ An App's plan says how many images it keeps, and how many new ones and transform
 | Growth | 10,000 images | 1,000 | $10 a month |
 | Unlimited | Unlimited images | 1,000 | $29 a month |
 
-Every App also gets 1,000 transformations a month, the free one too. On Growth and Unlimited, the App's Owner or an Admin can turn on **Uploads** and **Transformations** in Billing. The first 1,000 of each a month are included, then it's $1 for each 1,000, up to a spending limit they write. See [img.pro pricing](https://img.pro/product/pricing) for the current plans.
+Each paid plan includes 1,000 uploads and 1,000 transformations a month. On Growth and Unlimited, the App's Owner or an Admin can go past them: it's $1 for each 1,000 of either, up to a spending limit they set in the App's Settings on img.pro. It begins at zero, so nothing extra is charged until they raise it. See [img.pro pricing](https://img.pro/product/pricing) for the current plans.
 
-A photo is one image, and each size img.pro makes of it is one transformation, counted once however often it is viewed. A new photo on a page usually uses 1 image and 3 to 5 transformations. Cropped sizes, and every size of a PNG, GIF or AVIF, are one image each. A file that is copied again (a regenerated thumbnail, or a copy deleted in the App) is a new image of the month again. Deleting an image makes room among the images the App keeps, and gives nothing back in the month.
+On a paid plan, a photo is one image, and each size img.pro makes of it is one transformation, counted once however often it is viewed. A new photo on a page usually uses 1 image and 3 to 5 transformations. Cropped sizes, and every size of a PNG, GIF or AVIF, are one image each. An App without transformations, on Free or with that add-on turned off, gets every size of a photo as an image, usually 4 to 6. A file that is copied again (a regenerated thumbnail, or a copy deleted in the App) is a new image of the month again. Deleting an image makes room among the images the App keeps, and gives nothing back in the month.
 
 Moving a big site? Write to support@img.pro and we'll plan the move with you.
 

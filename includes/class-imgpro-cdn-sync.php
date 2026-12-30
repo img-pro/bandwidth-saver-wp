@@ -626,7 +626,7 @@ class ImgPro_CDN_Sync {
     /**
      * Lift a quota pause once the App has room again
      *
-     * The App's owner may upgrade it in Billing, deletions free room, or a
+     * The App's owner may upgrade it on img.pro, deletions free room, or a
      * new month starts. Checked at most every 15 minutes, and right after
      * deletions; a resume that finds the App full again just pauses again,
      * since img.pro stores nothing it refuses.
@@ -690,7 +690,7 @@ class ImgPro_CDN_Sync {
      * Whether the App can add a new image this month
      *
      * img.pro's own answer, never worked out from the numbers beside it:
-     * the Uploads add-on may be turned on in Billing and still take none, as
+     * the Uploads add-on may be on with a spending limit and still take none, as
      * after a payment that failed. Deleting an image gives nothing back in
      * the month.
      *
@@ -709,7 +709,7 @@ class ImgPro_CDN_Sync {
      * Whether it takes one more is img.pro's own answer, as for new images
      * (see can_add_more()). An App that has none at all, on its plan or by an
      * add-on, gets its sizes uploaded; one that used up the month's waits
-     * for the next, or for its team to turn more on in Billing.
+     * for the next, or for its team to raise its spending limit.
      *
      * @since 2.1.0
      * @param array|null $usage Usage object.
@@ -887,7 +887,7 @@ class ImgPro_CDN_Sync {
     /**
      * Queue the sizes that wait, once img.pro may make them
      *
-     * A new month starts, or the App's team turns more on in Billing. Asked
+     * A new month starts, or the App's team makes room on img.pro. Asked
      * now and then, like a pause at a limit.
      *
      * @param ImgPro_CDN_API $api API client.

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T03:37:15+00:00\n"
+"POT-Creation-Date: 2026-12-30T08:08:22+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 3.0.1\n"
 "X-Domain: bandwidth-saver\n"
@@ -73,8 +73,8 @@ msgid "This App is paused or unavailable on img.pro, and its API keys stop worki
 msgstr ""
 
 #: includes/class-imgpro-cdn-admin-ajax.php:160
-#: includes/class-imgpro-cdn-admin.php:620
-#: includes/class-imgpro-cdn-admin.php:628
+#: includes/class-imgpro-cdn-admin.php:640
+#: includes/class-imgpro-cdn-admin.php:648
 msgid "This App is unavailable right now. Write to support@img.pro."
 msgstr ""
 
@@ -98,7 +98,7 @@ msgstr ""
 
 #: includes/class-imgpro-cdn-admin.php:113
 #: includes/class-imgpro-cdn-admin.php:114
-#: includes/class-imgpro-cdn-admin.php:902
+#: includes/class-imgpro-cdn-admin.php:928
 msgid "Bandwidth Saver"
 msgstr ""
 
@@ -107,7 +107,7 @@ msgid "Checking your key…"
 msgstr ""
 
 #: includes/class-imgpro-cdn-admin.php:159
-#: includes/class-imgpro-cdn-admin.php:956
+#: includes/class-imgpro-cdn-admin.php:982
 msgid "Connect"
 msgstr ""
 
@@ -150,7 +150,7 @@ msgid "Bandwidth Saver no longer uses the old managed CDN or a self-hosted Cloud
 msgstr ""
 
 #: includes/class-imgpro-cdn-admin.php:233
-#: includes/class-imgpro-cdn-admin.php:926
+#: includes/class-imgpro-cdn-admin.php:952
 msgid "Connect img.pro"
 msgstr ""
 
@@ -189,7 +189,7 @@ msgid "<strong>Copy failed.</strong> Recent failures shows the reason for each f
 msgstr ""
 
 #: includes/class-imgpro-cdn-admin.php:305
-#: includes/class-imgpro-cdn-admin.php:1104
+#: includes/class-imgpro-cdn-admin.php:1130
 msgid "Retry failed files"
 msgstr ""
 
@@ -200,9 +200,9 @@ msgid "<strong>img.pro is busy.</strong> Copying tries again on its own. Click %
 msgstr ""
 
 #: includes/class-imgpro-cdn-admin.php:307
-#: includes/class-imgpro-cdn-admin.php:606
-#: includes/class-imgpro-cdn-admin.php:627
-#: includes/class-imgpro-cdn-admin.php:1142
+#: includes/class-imgpro-cdn-admin.php:626
+#: includes/class-imgpro-cdn-admin.php:647
+#: includes/class-imgpro-cdn-admin.php:1168
 msgid "Try again now"
 msgstr ""
 
@@ -213,8 +213,8 @@ msgid "<strong>A copy of this site.</strong> If this site is a staging copy of a
 msgstr ""
 
 #: includes/class-imgpro-cdn-admin.php:309
-#: includes/class-imgpro-cdn-admin.php:1015
-#: includes/class-imgpro-cdn-admin.php:1277
+#: includes/class-imgpro-cdn-admin.php:1041
+#: includes/class-imgpro-cdn-admin.php:1303
 msgid "Disconnect and keep images"
 msgstr ""
 
@@ -282,168 +282,168 @@ msgstr[1] ""
 msgid "Sizes of your photos that img.pro has not made yet load from your server until %s, and are made then on their own."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:548
-msgid "To have them sooner, the App's Owner or an Admin can raise its spending limit in Billing on img.pro."
+#: includes/class-imgpro-cdn-admin.php:566
+msgid "For more, the App's Owner or an Admin can upgrade it and set a spending limit in its Settings on img.pro."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:551
-msgid "For more, the App's Owner or an Admin can upgrade it and turn on the Transformations add-on in Billing on img.pro."
+#: includes/class-imgpro-cdn-admin.php:574
+msgid "For more, the App's Owner or an Admin can set a spending limit in its Settings on img.pro."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:554
-msgid "For more, the App's Owner or an Admin can turn on the Transformations add-on and raise its spending limit in Billing on img.pro."
-msgstr ""
-
-#: includes/class-imgpro-cdn-admin.php:555
-msgid "For more, the App's Owner or an Admin can turn on the Transformations add-on in Billing on img.pro."
+#: includes/class-imgpro-cdn-admin.php:575
+msgid "For more, the App's Owner or an Admin can raise its spending limit in its Settings on img.pro."
 msgstr ""
 
 #. translators: 1: Number of images, 2: Plan limit.
-#: includes/class-imgpro-cdn-admin.php:567
+#: includes/class-imgpro-cdn-admin.php:587
 #, php-format
 msgid "%1$s of %2$s"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:579
+#: includes/class-imgpro-cdn-admin.php:599
 msgid "Free"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:580
+#: includes/class-imgpro-cdn-admin.php:600
 msgid "Start"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:581
+#: includes/class-imgpro-cdn-admin.php:601
 msgid "Growth"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:582
+#: includes/class-imgpro-cdn-admin.php:602
 msgid "Unlimited"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:603
+#: includes/class-imgpro-cdn-admin.php:623
 msgid "Your App was at its plan's limit when Bandwidth Saver last copied an image, and it has room again."
 msgstr ""
 
 #. translators: %s: Label of the Try again now button.
-#: includes/class-imgpro-cdn-admin.php:606
+#: includes/class-imgpro-cdn-admin.php:626
 #, php-format
 msgid "Your App was at its plan's limit when Bandwidth Saver last copied an image, and it has room again. Click %s to copy again."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:618
+#: includes/class-imgpro-cdn-admin.php:638
 msgid "img.pro did not accept Bandwidth Saver's API key, so no images are copied."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:619
+#: includes/class-imgpro-cdn-admin.php:639
 msgid "Your img.pro App is paused or unavailable, so no images are copied."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:621
+#: includes/class-imgpro-cdn-admin.php:641
 msgid "This App's images are being deleted on img.pro, so it takes no new ones."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:625
+#: includes/class-imgpro-cdn-admin.php:645
 msgid "img.pro did not accept your API key, or the key cannot upload. Paste a key with Read and Write permission below."
 msgstr ""
 
 #. translators: %s: Label of the Try again now button.
-#: includes/class-imgpro-cdn-admin.php:627
+#: includes/class-imgpro-cdn-admin.php:647
 #, php-format
 msgid "Your img.pro App is paused or unavailable, and its API keys stop working while it is. Open the App on img.pro to see which, and once it is active again, click %s."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:629
+#: includes/class-imgpro-cdn-admin.php:649
 msgid "This App's images are being deleted on img.pro, so it takes no new ones. Connect a key from another App below."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:657
+#: includes/class-imgpro-cdn-admin.php:677
 msgid "Your App is at a limit of its plan."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:658
-msgid "The App's Owner or an Admin can make room in Billing on img.pro."
+#: includes/class-imgpro-cdn-admin.php:678
+msgid "The App's Owner or an Admin can make room in its Settings on img.pro."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:660
+#: includes/class-imgpro-cdn-admin.php:680
 msgid "Your App is at its plan's limit of images."
 msgstr ""
 
 #. translators: 1: Name of the App's plan, 2: The plan's image limit.
-#: includes/class-imgpro-cdn-admin.php:663
+#: includes/class-imgpro-cdn-admin.php:683
 #, php-format
 msgid "Your App is at the %1$s limit of %2$s images."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:667
-msgid "The App's Owner or an Admin can upgrade it in Billing on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too."
+#: includes/class-imgpro-cdn-admin.php:687
+msgid "The App's Owner or an Admin can upgrade it in its Settings on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:668
-msgid "The App's Owner or an Admin can upgrade it in Billing on img.pro."
+#: includes/class-imgpro-cdn-admin.php:688
+msgid "The App's Owner or an Admin can upgrade it in its Settings on img.pro."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:672
+#: includes/class-imgpro-cdn-admin.php:692
 msgid "New images keep loading from their original address."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:674
+#: includes/class-imgpro-cdn-admin.php:694
 msgid "Copying starts again on its own once the App has room."
 msgstr ""
 
 #. translators: %s: Number of images.
-#: includes/class-imgpro-cdn-admin.php:696
+#: includes/class-imgpro-cdn-admin.php:718
 #, php-format
 msgid "Your App has added %s new image this month and is at its spending limit."
 msgid_plural "Your App has added %s new images this month and is at its spending limit."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-imgpro-cdn-admin.php:697
-msgid "To copy sooner, the App's Owner or an Admin can raise its spending limit in Billing on img.pro."
+#: includes/class-imgpro-cdn-admin.php:719
+msgid "To copy sooner, the App's Owner or an Admin can raise its spending limit in its Settings on img.pro."
 msgstr ""
 
 #. translators: %s: Number of new images the App's plan includes each month.
-#: includes/class-imgpro-cdn-admin.php:700
+#: includes/class-imgpro-cdn-admin.php:722
 #, php-format
 msgid "Your App has added its %s new image of this month."
 msgid_plural "Your App has added its %s new images of this month."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-imgpro-cdn-admin.php:707
-msgid "To copy sooner, the App's Owner or an Admin can turn on the Uploads add-on and raise its spending limit in Billing on img.pro."
+#: includes/class-imgpro-cdn-admin.php:728
+msgid "To copy sooner, the App's Owner or an Admin can set a spending limit in its Settings on img.pro."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:708
-msgid "To copy sooner, the App's Owner or an Admin can turn on the Uploads add-on in Billing on img.pro."
+#: includes/class-imgpro-cdn-admin.php:731
+msgid "To copy sooner, the App's Owner or an Admin can turn on the Uploads add-on and raise the spending limit in its Settings on img.pro."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:711
-msgid "To copy sooner, the App's Owner or an Admin can upgrade it and turn on the Uploads add-on in Billing on img.pro."
+#: includes/class-imgpro-cdn-admin.php:732
+msgid "To copy sooner, the App's Owner or an Admin can turn on the Uploads add-on in its Settings on img.pro."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:713
-msgid "To copy sooner, the App's Owner or an Admin can upgrade it in Billing on img.pro."
+#: includes/class-imgpro-cdn-admin.php:736
+msgid "To copy sooner, the App's Owner or an Admin can upgrade it and set a spending limit in its Settings on img.pro."
+msgstr ""
+
+#: includes/class-imgpro-cdn-admin.php:738
+msgid "To copy sooner, the App's Owner or an Admin can upgrade it in its Settings on img.pro."
 msgstr ""
 
 #. translators: %s: Date.
-#: includes/class-imgpro-cdn-admin.php:720
+#: includes/class-imgpro-cdn-admin.php:745
 #, php-format
 msgid "New ones keep loading from their original address until %s."
 msgstr ""
 
 #. translators: %s: Date.
-#: includes/class-imgpro-cdn-admin.php:723
+#: includes/class-imgpro-cdn-admin.php:748
 #, php-format
 msgid "Copying starts again on its own on %s."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:735
+#: includes/class-imgpro-cdn-admin.php:760
 msgid "Images already on img.pro keep loading from it, and new ones keep loading from their original address."
 msgstr ""
 
 #. translators: 1: Number of images, 2: Date.
-#: includes/class-imgpro-cdn-admin.php:779
+#: includes/class-imgpro-cdn-admin.php:805
 #, php-format
 msgid "Your App can add %1$s more new image this month. After that, new images keep loading from their original address until %2$s."
 msgid_plural "Your App can add %1$s more new images this month. After that, new images keep loading from their original address until %2$s."
@@ -451,295 +451,295 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: Number of images.
-#: includes/class-imgpro-cdn-admin.php:783
+#: includes/class-imgpro-cdn-admin.php:809
 #, php-format
 msgid "Your App has room for %s more image. When it reaches its limit, new images keep loading from their original address."
 msgid_plural "Your App has room for %s more images. When it reaches its limit, new images keep loading from their original address."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-imgpro-cdn-admin.php:827
+#: includes/class-imgpro-cdn-admin.php:853
 msgid "Scanning your Media Library…"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:829
+#: includes/class-imgpro-cdn-admin.php:855
 msgid "Checking which files are already in your App…"
 msgstr ""
 
 #. translators: %s: Number of files.
-#: includes/class-imgpro-cdn-admin.php:832
+#: includes/class-imgpro-cdn-admin.php:858
 #, php-format
 msgid "Copying %s file to img.pro…"
 msgid_plural "Copying %s files to img.pro…"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-imgpro-cdn-admin.php:835
+#: includes/class-imgpro-cdn-admin.php:861
 msgid "This site's database returned an error, so copying waits a little before trying again."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:838
+#: includes/class-imgpro-cdn-admin.php:864
 msgid "img.pro is busy or did not answer, so copying waits a little before trying again."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:839
+#: includes/class-imgpro-cdn-admin.php:865
 msgid "img.pro is busy or did not answer, so deleting waits a little before trying again."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:843
+#: includes/class-imgpro-cdn-admin.php:869
 msgid "Copying is paused."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:846
+#: includes/class-imgpro-cdn-admin.php:872
 msgid "Nothing is copied until the problem described above is solved."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:847
+#: includes/class-imgpro-cdn-admin.php:873
 msgid "Nothing is deleted until the problem described above is solved."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:849
+#: includes/class-imgpro-cdn-admin.php:875
 msgid "Deleting this site's images from img.pro…"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:852
+#: includes/class-imgpro-cdn-admin.php:878
 msgid "Some sizes wait for img.pro to make them. Nothing else is waiting to be copied."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:854
+#: includes/class-imgpro-cdn-admin.php:880
 msgid "Nothing is waiting to be copied."
 msgstr ""
 
 #. translators: %s: Number of files.
-#: includes/class-imgpro-cdn-admin.php:866
+#: includes/class-imgpro-cdn-admin.php:892
 #, php-format
 msgid "%s file"
 msgid_plural "%s files"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-imgpro-cdn-admin.php:894
+#: includes/class-imgpro-cdn-admin.php:920
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:924
+#: includes/class-imgpro-cdn-admin.php:950
 msgid "In the App, open API Keys and choose New key. Keep Read and Write ticked. img.pro shows the key once, so copy it."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:926
+#: includes/class-imgpro-cdn-admin.php:952
 msgid "Replace your API key"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:930
+#: includes/class-imgpro-cdn-admin.php:956
 msgid "Bandwidth Saver serves the images on your pages from your own img.pro App. It copies each image to your App the first time a page shows it, and your original files stay on your server."
 msgstr ""
 
 #. translators: %s: Link to the img.pro dashboard.
-#: includes/class-imgpro-cdn-admin.php:936
+#: includes/class-imgpro-cdn-admin.php:962
 #, php-format
 msgid "Sign in at %s and create an App. Its first 100 images are free."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:942
+#: includes/class-imgpro-cdn-admin.php:968
 msgid "Paste the key below."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:948
+#: includes/class-imgpro-cdn-admin.php:974
 msgid "API key"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:951
+#: includes/class-imgpro-cdn-admin.php:977
 msgid "A JPEG or WebP photo is one image in your App, and img.pro makes its smaller sizes. Cropped sizes, and every size of a PNG, GIF or AVIF, are one image each."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:951
+#: includes/class-imgpro-cdn-admin.php:977
 msgid "See img.pro's plans"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:951
-#: includes/class-imgpro-cdn-admin.php:1232
-#: includes/class-imgpro-cdn-admin.php:1428
-#: includes/class-imgpro-cdn-admin.php:1441
+#: includes/class-imgpro-cdn-admin.php:977
+#: includes/class-imgpro-cdn-admin.php:1258
+#: includes/class-imgpro-cdn-admin.php:1454
+#: includes/class-imgpro-cdn-admin.php:1467
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:994
+#: includes/class-imgpro-cdn-admin.php:1020
 msgid "Deleting images from img.pro"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1008
+#: includes/class-imgpro-cdn-admin.php:1034
 msgid "Disconnect"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1010
+#: includes/class-imgpro-cdn-admin.php:1036
 msgid "Disconnecting now stops deleting and forgets your API key. Images not deleted yet stay in your App."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1012
+#: includes/class-imgpro-cdn-admin.php:1038
 msgid "Disconnecting stops serving images from img.pro and forgets your API key. Choose whether to keep this site's copies in your App or delete them."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1017
+#: includes/class-imgpro-cdn-admin.php:1043
 msgid "Delete images from img.pro and disconnect"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1036
-#: includes/class-imgpro-cdn-admin.php:1039
+#: includes/class-imgpro-cdn-admin.php:1062
+#: includes/class-imgpro-cdn-admin.php:1065
 msgid "Serve images"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1042
+#: includes/class-imgpro-cdn-admin.php:1068
 msgid "Load images on your pages from img.pro"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1044
+#: includes/class-imgpro-cdn-admin.php:1070
 msgid "When a page shows an image for the first time, Bandwidth Saver copies it to your App, and the page loads it from img.pro once the copy is ready. While this is off, every image loads from its original address and pages ask for no new copies. Copy to img.pro in the Media Library works either way."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1049
-#: includes/class-imgpro-cdn-admin.php:1052
+#: includes/class-imgpro-cdn-admin.php:1075
+#: includes/class-imgpro-cdn-admin.php:1078
 msgid "Images from other websites"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1055
+#: includes/class-imgpro-cdn-admin.php:1081
 msgid "Copy images that pages load from other websites"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1057
+#: includes/class-imgpro-cdn-admin.php:1083
 msgid "Posts can show images from other addresses, such as an earlier domain of this site or an image inserted from a URL. img.pro copies such an image from its address the first time a page shows it, and each one counts as an image in your App. Copy only images you have the right to use."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1077
+#: includes/class-imgpro-cdn-admin.php:1103
 #: includes/class-imgpro-cdn-media.php:789
 msgid "Copied"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1077
+#: includes/class-imgpro-cdn-admin.php:1103
 msgid "Sizes img.pro made from a photo's copy are counted here too."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1078
+#: includes/class-imgpro-cdn-admin.php:1104
 msgid "From other websites"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1078
+#: includes/class-imgpro-cdn-admin.php:1104
 msgid "Copies of images pages load from other websites, included in Copied."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1079
+#: includes/class-imgpro-cdn-admin.php:1105
 #: includes/class-imgpro-cdn-media.php:784
 #: includes/class-imgpro-cdn-media.php:795
 msgid "Queued"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1079
+#: includes/class-imgpro-cdn-admin.php:1105
 msgid "Pages showed these files, or someone copied them from the Media Library. They keep loading from their original address until their copies are ready."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1080
+#: includes/class-imgpro-cdn-admin.php:1106
 msgid "Waiting for img.pro"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1080
+#: includes/class-imgpro-cdn-admin.php:1106
 msgid "Sizes img.pro makes later: once your App has transformations again, once this site's server can reach them, or once a photo hidden in your App is shown again. They load from your server until then."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1082
+#: includes/class-imgpro-cdn-admin.php:1108
 #: includes/class-imgpro-cdn-media.php:797
 msgid "Not copied yet"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1082
+#: includes/class-imgpro-cdn-admin.php:1108
 msgid "Copied when a page shows them."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1083
+#: includes/class-imgpro-cdn-admin.php:1109
 #: includes/class-imgpro-cdn-media.php:778
 msgid "Copy failed"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1084
+#: includes/class-imgpro-cdn-admin.php:1110
 #: includes/class-imgpro-cdn-media.php:761
 msgid "Stays on your server"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1084
+#: includes/class-imgpro-cdn-admin.php:1110
 msgid "img.pro does not accept these images: formats other than JPEG, PNG, GIF, WebP, AVIF and HEIC, files larger than 20 MB, and animated PNGs. Images missing from the uploads folder, and images img.pro blocked, are counted here too."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1085
+#: includes/class-imgpro-cdn-admin.php:1111
 msgid "Being deleted from img.pro"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1085
+#: includes/class-imgpro-cdn-admin.php:1111
 msgid "Copies of files deleted in WordPress."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1088
+#: includes/class-imgpro-cdn-admin.php:1114
 msgid "Copying to img.pro"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1089
+#: includes/class-imgpro-cdn-admin.php:1115
 msgid "Bandwidth Saver copies an image to your App the first time a page shows it. Images no page shows are not copied, and use none of your App's images, until you copy them."
 msgstr ""
 
 #. translators: 1: Link to the Media Library, 2: Link to its list view.
-#: includes/class-imgpro-cdn-admin.php:1121
+#: includes/class-imgpro-cdn-admin.php:1147
 #, php-format
 msgid "To copy an image before a page shows it, open it in the %1$s and choose Copy to img.pro. To copy several, switch to %2$s, select them, and choose Copy to img.pro from Bulk actions."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1122
+#: includes/class-imgpro-cdn-admin.php:1148
 msgid "Media Library"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1123
+#: includes/class-imgpro-cdn-admin.php:1149
 msgid "list view"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1187
+#: includes/class-imgpro-cdn-admin.php:1213
 msgid "This site's settings do not let WordPress connect to img.pro, so nothing can be copied. Add api.img.pro and src.img.pro to WP_ACCESSIBLE_HOSTS in wp-config.php."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1193
+#: includes/class-imgpro-cdn-admin.php:1219
 msgid "This site's settings do not let WordPress connect to src.img.pro, where img.pro serves images, so every size is copied as an image of its own. To have img.pro make the sizes, add src.img.pro to WP_ACCESSIBLE_HOSTS in wp-config.php."
 msgstr ""
 
 #. translators: %s: Length of time, such as "3 hours".
-#: includes/class-imgpro-cdn-admin.php:1200
+#: includes/class-imgpro-cdn-admin.php:1226
 #, php-format
 msgid "When it last tried, %s ago, this site's server could not load images from src.img.pro, which it does to check the sizes img.pro makes. If your host only allows connections to some addresses, ask it to allow src.img.pro. After a day of this, every size is copied as an image of its own."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1232
-#: includes/class-imgpro-cdn-admin.php:1428
+#: includes/class-imgpro-cdn-admin.php:1258
+#: includes/class-imgpro-cdn-admin.php:1454
 msgid "Open Billing on img.pro"
 msgstr ""
 
 #. translators: %s: Error message returned by img.pro.
-#: includes/class-imgpro-cdn-admin.php:1238
+#: includes/class-imgpro-cdn-admin.php:1264
 #, php-format
 msgid "img.pro said: %s"
 msgstr ""
 
 #. translators: 1: Address the site connected from, 2: The site's current address.
-#: includes/class-imgpro-cdn-admin.php:1268
+#: includes/class-imgpro-cdn-admin.php:1294
 #, php-format
 msgid "This site connected to img.pro as %1$s, but its address is now %2$s."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1271
+#: includes/class-imgpro-cdn-admin.php:1297
 msgid "If you moved the site, there is nothing to do: its images on img.pro keep the old address as their label."
 msgstr ""
 
 #. translators: %s: Label of the Disconnect and keep images button.
-#: includes/class-imgpro-cdn-admin.php:1276
+#: includes/class-imgpro-cdn-admin.php:1302
 #, php-format
 msgid "If this is a copy of another site, such as a staging site, click %s below. While connected, deleting media here also deletes the original site's images from img.pro. Connecting again afterwards gives this copy its own label and its own copies."
 msgstr ""
 
 #. translators: %s: Number of images.
-#: includes/class-imgpro-cdn-admin.php:1306
+#: includes/class-imgpro-cdn-admin.php:1332
 #, php-format
 msgid "%s image this site no longer uses is still in the App it used before, because this site now uses another App. You can delete it in that App on img.pro."
 msgid_plural "%s images this site no longer uses are still in the App it used before, because this site now uses another App. You can delete them in that App on img.pro."
@@ -747,58 +747,58 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: Number of images.
-#: includes/class-imgpro-cdn-admin.php:1332
+#: includes/class-imgpro-cdn-admin.php:1358
 #, php-format
 msgid "%s image could not be deleted from img.pro. You can delete it in your img.pro App."
 msgid_plural "%s images could not be deleted from img.pro. You can delete them in your img.pro App."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-imgpro-cdn-admin.php:1348
+#: includes/class-imgpro-cdn-admin.php:1374
 msgid "Recent failures"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1358
+#: includes/class-imgpro-cdn-admin.php:1384
 msgid "Files that stay on your server"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1399
+#: includes/class-imgpro-cdn-admin.php:1425
 msgid "Your img.pro App"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1403
+#: includes/class-imgpro-cdn-admin.php:1429
 msgid "Plan"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1405
+#: includes/class-imgpro-cdn-admin.php:1431
 msgid "Paid plan"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1409
+#: includes/class-imgpro-cdn-admin.php:1435
 msgid "Images stored"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1412
+#: includes/class-imgpro-cdn-admin.php:1438
 msgid "Every site connected to this App counts toward this total."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1416
+#: includes/class-imgpro-cdn-admin.php:1442
 msgid "New images this month"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1419
+#: includes/class-imgpro-cdn-admin.php:1445
 msgid "Deleted images count too, and the number starts again on the 1st of each month."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1423
+#: includes/class-imgpro-cdn-admin.php:1449
 msgid "Transformations this month"
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1426
+#: includes/class-imgpro-cdn-admin.php:1452
 msgid "Sizes img.pro made of your photos. Each is made and counted once, however often it is viewed. The number starts again on the 1st of each month."
 msgstr ""
 
-#: includes/class-imgpro-cdn-admin.php:1441
+#: includes/class-imgpro-cdn-admin.php:1467
 msgid "Manage your App on img.pro"
 msgstr ""
 
