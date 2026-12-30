@@ -403,7 +403,7 @@ class ImgPro_CDN_Admin {
             return null;
         }
         if ($counts['used'] > $counts['limit']) {
-            // The Uploads add-on is on, or the plan was larger earlier this month
+            // The App went past the plan's number, or the plan was larger earlier this month
             /* translators: 1: New images added this month, 2: How many the plan includes. */
             return sprintf(__('%1$s (%2$s included)', 'bandwidth-saver'), number_format_i18n($counts['used']), number_format_i18n($counts['limit']));
         }
@@ -491,7 +491,7 @@ class ImgPro_CDN_Admin {
      * Which limit of its plan the App reached, and what to do about it
      *
      * Names the plan the App is on, never the ones above it: img.pro may
-     * change what it sells, and its Billing page shows the plans that have
+     * change what it sells, and the App's Settings show the plans that have
      * room. With both limits reached it tells the one on the images kept,
      * since an upgrade fixes that one and waiting for the month does not.
      *
@@ -510,7 +510,7 @@ class ImgPro_CDN_Admin {
 
         if (!is_array($usage)) {
             $reached = __('Your App is at a limit of its plan.', 'bandwidth-saver');
-            $step    = __('The App\'s Owner or an Admin can make room in Billing on img.pro.', 'bandwidth-saver');
+            $step    = __('The App\'s Owner or an Admin can make room in its Settings on img.pro.', 'bandwidth-saver');
         } else {
             $reached = __('Your App is at its plan\'s limit of images.', 'bandwidth-saver');
             if ('' !== $plan && null !== $limit) {
@@ -519,8 +519,8 @@ class ImgPro_CDN_Admin {
             }
             // Deleting media does not help once the month's new images are used up too
             $step = !$short && ImgPro_CDN_Sync::can_add_more($usage)
-                ? __('The App\'s Owner or an Admin can upgrade it in Billing on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too.', 'bandwidth-saver')
-                : __('The App\'s Owner or an Admin can upgrade it in Billing on img.pro.', 'bandwidth-saver');
+                ? __('The App\'s Owner or an Admin can upgrade it in its Settings on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too.', 'bandwidth-saver')
+                : __('The App\'s Owner or an Admin can upgrade it in its Settings on img.pro.', 'bandwidth-saver');
         }
 
         if ($short) {
@@ -544,30 +544,36 @@ class ImgPro_CDN_Admin {
         $month  = $usage['month'];
         $counts = self::get_month_counts($usage);
         $on     = !empty($month['new_images']['add_on']);
-        // One spending limit covers every add-on, so others can use it up
-        // while the Uploads add-on is off
-        $spent = isset($month['spending_limit_cents']) && (int) ($month['cost_cents'] ?? 0) >= (int) $month['spending_limit_cents'];
+        // Null until the App sets one, which counts as zero. One spending
+        // limit covers every add-on, so others can use it up while the
+        // Uploads add-on is off
+        $limit  = (int) ($month['spending_limit_cents'] ?? 0);
+        $spent  = (int) ($month['cost_cents'] ?? 0) >= $limit;
+        $larger = in_array($usage['plan'] ?? '', ['growth', 'unlimited'], true);
 
-        if ($on && $spent) {
+        if ($on && $spent && $limit > 0) {
             /* translators: %s: Number of images. */
             $reached = sprintf(_n('Your App has added %s new image this month and is at its spending limit.', 'Your App has added %s new images this month and is at its spending limit.', (int) $counts['used'], 'bandwidth-saver'), number_format_i18n((int) $counts['used']));
-            $step    = __('To copy sooner, the App\'s Owner or an Admin can raise its spending limit in Billing on img.pro.', 'bandwidth-saver');
+            $step    = __('To copy sooner, the App\'s Owner or an Admin can raise its spending limit in its Settings on img.pro.', 'bandwidth-saver');
         } else {
             /* translators: %s: Number of new images the App's plan includes each month. */
             $reached = sprintf(_n('Your App has added its %s new image of this month.', 'Your App has added its %s new images of this month.', (int) $counts['limit'], 'bandwidth-saver'), number_format_i18n((int) $counts['limit']));
-            if ($on) {
+            if ($larger && $on && !$spent) {
                 // The Uploads add-on is on and has money left, but the plan
                 // takes none now (a payment failed, say): only the day is sure
                 $step = '';
-            } elseif (in_array($usage['plan'] ?? '', ['growth', 'unlimited'], true)) {
+            } elseif ($larger && $on) {
+                $step = __('To copy sooner, the App\'s Owner or an Admin can set a spending limit in its Settings on img.pro.', 'bandwidth-saver');
+            } elseif ($larger) {
                 $step = $spent
-                    ? __('To copy sooner, the App\'s Owner or an Admin can turn on the Uploads add-on and raise its spending limit in Billing on img.pro.', 'bandwidth-saver')
-                    : __('To copy sooner, the App\'s Owner or an Admin can turn on the Uploads add-on in Billing on img.pro.', 'bandwidth-saver');
+                    ? __('To copy sooner, the App\'s Owner or an Admin can turn on the Uploads add-on and raise the spending limit in its Settings on img.pro.', 'bandwidth-saver')
+                    : __('To copy sooner, the App\'s Owner or an Admin can turn on the Uploads add-on in its Settings on img.pro.', 'bandwidth-saver');
             } elseif ('start' === ($usage['plan'] ?? '')) {
-                // The larger plans include the same new images: what they add is Uploads
-                $step = __('To copy sooner, the App\'s Owner or an Admin can upgrade it and turn on the Uploads add-on in Billing on img.pro.', 'bandwidth-saver');
+                // The larger plans include the same new images, and can go
+                // past them with a spending limit
+                $step = __('To copy sooner, the App\'s Owner or an Admin can upgrade it and set a spending limit in its Settings on img.pro.', 'bandwidth-saver');
             } else {
-                $step = __('To copy sooner, the App\'s Owner or an Admin can upgrade it in Billing on img.pro.', 'bandwidth-saver');
+                $step = __('To copy sooner, the App\'s Owner or an Admin can upgrade it in its Settings on img.pro.', 'bandwidth-saver');
             }
         }
 
@@ -627,8 +633,9 @@ class ImgPro_CDN_Admin {
         }
 
         $keep = self::room_near_limit($stored);
-        // With the Uploads add-on turned on, the month goes on past its number
-        $add = empty($usage['month']['new_images']['add_on']) ? self::room_near_limit(self::get_month_counts($usage)) : null;
+        // With the Uploads add-on on and a spending limit, the month goes on past its number
+        $extras = !empty($usage['month']['new_images']['add_on']) && !empty($usage['month']['spending_limit_cents']);
+        $add    = $extras ? null : self::room_near_limit(self::get_month_counts($usage));
 
         // Close to both limits, the one that comes first
         if (null !== $add && (null === $keep || $add < $keep)) {

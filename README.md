@@ -1,6 +1,6 @@
 # Bandwidth Saver: Image CDN
 
-[![WordPress Plugin Version](https://img.shields.io/badge/version-2.0.3-blue.svg)](https://wordpress.org/plugins/bandwidth-saver/)
+[![WordPress Plugin Version](https://img.shields.io/badge/version-2.0.4-blue.svg)](https://wordpress.org/plugins/bandwidth-saver/)
 [![Requires WordPress Version](https://img.shields.io/badge/wordpress-6.2%2B-blue.svg)](https://wordpress.org/download/)
 [![Requires PHP Version](https://img.shields.io/badge/php-7.4%2B-purple.svg)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-red.svg)](LICENSE)
@@ -42,7 +42,7 @@ An App's plan says how many images it keeps and how many new ones it adds in a m
 | Growth | 10,000 images | 1,000 | $10 a month |
 | Unlimited | Unlimited images | 1,000 | $29 a month |
 
-On Growth and Unlimited, the App's Owner or an Admin can turn on **Uploads** in Billing. The first 1,000 a month are included, then it's $1 for each 1,000, up to a spending limit they write. See [img.pro pricing](https://img.pro/product/pricing) for the current plans.
+The first 1,000 uploads are included each month. On Growth and Unlimited, the App's Owner or an Admin can go past them: it's $1 for each 1,000, up to a spending limit they set in the App's Settings on img.pro. It begins at zero, so nothing extra is charged until they raise it. See [img.pro pricing](https://img.pro/product/pricing) for the current plans.
 
 Each copied file is one image. WordPress saves every photo in several sizes, and a photo on a page usually uses 4 to 6 of them, so 1,000 images are about 200 photos. A file that is copied again (a regenerated thumbnail, or a copy deleted in the App) is a new image of the month again. Deleting an image makes room among the images the App keeps, and gives nothing back in the month.
 
