@@ -1,6 +1,6 @@
 # Bandwidth Saver: Image CDN
 
-[![WordPress Plugin Version](https://img.shields.io/badge/version-2.1.0-blue.svg)](https://wordpress.org/plugins/bandwidth-saver/)
+[![WordPress Plugin Version](https://img.shields.io/badge/version-2.1.1-blue.svg)](https://wordpress.org/plugins/bandwidth-saver/)
 [![Requires WordPress Version](https://img.shields.io/badge/wordpress-6.2%2B-blue.svg)](https://wordpress.org/download/)
 [![Requires PHP Version](https://img.shields.io/badge/php-7.4%2B-purple.svg)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-red.svg)](LICENSE)
@@ -9,10 +9,10 @@
 
 ## Overview
 
-Bandwidth Saver serves the images on your public pages from your own img.pro App. Each image is copied the first time a page shows it, and image URLs are rewritten at render time so visitors load the copies from img.pro.
+Bandwidth Saver serves the images on your public pages from your own img.pro project. Each image is copied the first time a page shows it, and image URLs are rewritten at render time so visitors load the copies from img.pro.
 
-- **Bring your own img.pro App.** Each site pastes an API key from an App it owns. Storage, limits and billing live in img.pro.
-- **Copied on demand.** Only images pages show are uploaded (for a photo whose sizes img.pro makes, its full size), so images nothing uses never count against the App's limits. The Media Library can copy any image ahead of time, and images posts load from other websites are imported by their address.
+- **Bring your own img.pro project.** Each site pastes an API key from a project it owns. Storage, limits and billing live in img.pro.
+- **Copied on demand.** Only images pages show are uploaded (for a photo whose sizes img.pro makes, its full size), so images nothing uses never count against the project's limits. The Media Library can copy any image ahead of time, and images posts load from other websites are imported by their address.
 - **Uploads from disk.** Files are read from the uploads folder, so staging, password-protected and local sites work.
 - **One upload per photo.** On a paid plan, a JPEG or WebP photo is uploaded at its full size, and img.pro makes the sizes WordPress generated from it with URL transformations.
 - **WordPress stays in charge.** Every size is served at the dimensions WordPress gave it. Sizes that are not simply the full size made smaller (crops, PNGs, GIFs, AVIFs, lossless WebP) are uploaded unchanged. img.pro serves its re-encoded copy in the same format (HEIC as JPEG), without metadata. Animated PNGs stay on the server, because img.pro serves PNGs as still images.
@@ -22,30 +22,30 @@ Bandwidth Saver serves the images on your public pages from your own img.pro App
 
 - WordPress 6.2 or higher
 - PHP 7.4 or higher
-- An img.pro App and an API key with Read and Write permission ([img.pro/apps](https://img.pro/apps))
+- An img.pro project and an API key with Read and Write permission ([img.pro/apps](https://img.pro/apps))
 
 ## Setup
 
 1. Install and activate the plugin.
-2. Create an App at [img.pro/apps](https://img.pro/apps). Its first 100 images are free. More images need a [plan](#plans).
-3. In the App, open **API Keys** and choose **New key**. Keep **Read** and **Write** ticked. A key stops working while its App is paused.
+2. Sign in at [img.pro/apps](https://img.pro/apps) and open a project. A new account opens on its first one. To make another, choose **New project** on the **Projects** page, then **Create project**. A project's first 100 images are free. More images need a [plan](#plans).
+3. In a new project, choose **Create a key**. In any other, open **API keys** and choose **New key**, with **Read** and **Write** ticked. img.pro shows the key once, so copy it. A key stops working while its project is paused.
 4. Go to **Settings > Bandwidth Saver**, paste the key and click **Connect**.
 
-From then on, each file is copied the first time a page shows it. The settings page shows how many files are copied, queued, not copied yet and failed, how many images the App stores, and how many new images and transformations it used this month.
+From then on, each file is copied the first time a page shows it. The settings page shows how many files are copied, queued, not copied yet and failed, how many images the project stores, and how many new images and transformations it used this month.
 
 ## Plans
 
-An App's plan says how many images it keeps, and how many new ones and transformations it takes in a month. Months start on the 1st (UTC). Your App's first 100 images are free. To keep more than 100, or to add more than 100 in a month, the App needs a plan:
+A project's plan says how many images it keeps, and how many new ones and transformations it takes in a month. Months start on the 1st (UTC). Your project's first 100 images are free. To keep more than 100, or to add more than 100 in a month, the project needs a plan:
 
 | Plan | Keep | Add in a month | Price |
 |------|------|----------------|-------|
-| Start | 1,000 images | 1,000 | $10 a year |
+| Start | 1,000 images | 1,000 | $1 a month |
 | Growth | 10,000 images | 1,000 | $10 a month |
 | Unlimited | Unlimited images | 1,000 | $29 a month |
 
-Each paid plan includes 1,000 uploads and 1,000 transformations a month. On Growth and Unlimited, the App's Owner or an Admin can go past them: it's $1 for each 1,000 of either, up to a spending limit they set in the App's Settings on img.pro. It begins at zero, so nothing extra is charged until they raise it. See [img.pro pricing](https://img.pro/product/pricing) for the current plans.
+Each paid plan includes 1,000 uploads and 1,000 transformations a month, and can go past them at $1 for each 1,000 of either, up to a spending limit. The project's Owner or an Admin sets the limit in the project's Settings on img.pro. It begins at zero, so nothing extra is charged until they raise it. See [img.pro pricing](https://img.pro/product/pricing) for the current plans.
 
-On a paid plan, a photo is one image, and each size img.pro makes of it is one transformation, counted once however often it is viewed. A new photo on a page usually uses 1 image and 3 to 5 transformations. Cropped sizes, and every size of a PNG, GIF, AVIF or lossless WebP, are one image each. An App without transformations, on Free or with that add-on turned off, gets every size of a photo as an image, usually 4 to 6. A file that is copied again (a regenerated thumbnail, or a copy deleted in the App) is a new image of the month again. Deleting an image makes room among the images the App keeps, and gives nothing back in the month.
+On a paid plan, a photo is one image, and each size img.pro makes of it is one transformation, counted once however often it is viewed. A new photo on a page usually uses 1 image and 3 to 5 transformations. Cropped sizes, and every size of a PNG, GIF, AVIF or lossless WebP, are one image each. A project without transformations, on Free or with that add-on turned off, gets every size of a photo as an image, usually 4 to 6. A file that is copied again (a regenerated thumbnail, or a copy deleted in the project) is a new image of the month again. Deleting an image makes room among the images the project keeps, and gives nothing back in the month.
 
 Moving a big site? Write to support@img.pro and we'll plan the move with you.
 
@@ -59,18 +59,18 @@ Files are copied on demand. The rewriter looks up every media library URL a page
 
 A background worker, run by WP-Cron and by the settings page while it is open, works through four phases:
 
-1. **Deletions**: removes img.pro copies of files that were deleted or replaced. It runs again right before uploads, so copies retired earlier in the same run are gone before their replacements count against the images the App keeps.
+1. **Deletions**: removes img.pro copies of files that were deleted or replaced. It runs again right before uploads, so copies retired earlier in the same run are gone before their replacements count against the images the project keeps.
 2. **Scan**: walks the media library in batches and records every file as `idle`, then retires, also in batches, the rows of attachments deleted while the plugin was inactive whose files are gone.
-3. **Match**: after a reconnect, adopts images already in the App (same site label, path, byte size and MD5 hash) for files not copied yet, instead of uploading them again. Copies already queued for deletion are never adopted.
-4. **Copy**: sizes img.pro can make come from the full size's copy (see [below](#sizes-made-by-imgpro)); everything else is uploaded with `POST /v1/images` from disk, with an idempotency key per file version. For 24 hours img.pro answers a key that made an image with that image again, so a file sent again from scratch (Retry failed files, Copy to img.pro on a failed file, a copy lost from the App, a file rewritten in place at the same size and time, or an import that timed out at its website) counts a retry on its row, and the count is part of the key. An attempt that failed is retried with the same key, unless that key was first sent 20 hours ago or more: img.pro keeps a key's state for 24 hours, so an older key is replaced (a retry) before it is sent again. Files copied from the Media Library go first; files that failed before go after files not tried yet, and a file started over takes its old place among them again.
+3. **Match**: after a reconnect, adopts images already in the project (same site label, path, byte size and MD5 hash) for files not copied yet, instead of uploading them again. Copies already queued for deletion are never adopted.
+4. **Copy**: sizes img.pro can make come from the full size's copy (see [below](#sizes-made-by-imgpro)); everything else is uploaded with `POST /v1/images` from disk, with an idempotency key per file version. For 24 hours img.pro answers a key that made an image with that image again, so a file sent again from scratch (Retry failed files, Copy to img.pro on a failed file, a copy lost from the project, a file rewritten in place at the same size and time, or an import that timed out at its website) counts a retry on its row, and the count is part of the key. An attempt that failed is retried with the same key, unless that key was first sent 20 hours ago or more: img.pro keeps a key's state for 24 hours, so an older key is replaced (a retry) before it is sent again. Files copied from the Media Library go first; files that failed before go after files not tried yet, and a file started over takes its old place among them again.
 
-Uploads are labelled `site`, `wp_id` and `wp_size`, with `wp_file`, `wp_bytes` and `wp_md5` in metadata. The site label is the home URL without its scheme, so several sites can share one App and each only lists or deletes its own images.
+Uploads are labelled `site`, `wp_id` and `wp_size`, with `wp_file`, `wp_bytes` and `wp_md5` in metadata. The site label is the home URL without its scheme, so several sites can share one project and each only lists or deletes its own images.
 
 Core's image editor writes new file names, so an edited image's files wait for a page (or **Copy to img.pro**) like any upload. A file rewritten at the same path (regenerated thumbnails, or `IMAGE_EDIT_OVERWRITE`) is queued at once when its old version was copied or queued, and its old copy is deleted. WordPress keeps the previous files of an edit (to restore them, and posts may still embed them), so their copies stay until WordPress deletes those files. Deleting an attachment deletes its copies.
 
-Sync pauses on `quota_exceeded`, a rejected key, a paused or blocked App, or one being deleted, and waits on `429` and `503` using `Retry-After`. Connection and other server errors back off for a minute, doubling up to an hour while they repeat. A failed read or write in the site's own database makes the worker wait the same way when it happens in the scan, the matching step or while recording an upload; the step then resumes where it stopped. One run works at a time: the worker lock is a row in the options table, claimed with a single `UPDATE` that only succeeds while the row is free or its time (the database's clock) is over 3 minutes old. It is renewed every minute while the run works and freed when the run ends, even by most fatal errors; when PHP cannot finish its shutdown work (memory ran out, or the process was killed), it frees itself once it is 3 minutes old. A queued deletion of a copy that a row still serves waits until that row is settled. A failing file is only charged an attempt (5 before it is marked failed) while img.pro otherwise answers: the first server error in a row is checked against `GET /v1/usage`, and after 3 in a row the worker tries files of other attachments (up to two) before backing off. Newly queued files cut short a wait that only failing files caused. Deletions img.pro refuses are retried on later runs, and a batch rejected as a whole is split in halves to isolate the bad ids.
+Sync pauses on `quota_exceeded`, a rejected key, a paused or blocked project, or one being deleted, and waits on `429` and `503` using `Retry-After`. Connection and other server errors back off for a minute, doubling up to an hour while they repeat. A failed read or write in the site's own database makes the worker wait the same way when it happens in the scan, the matching step or while recording an upload; the step then resumes where it stopped. One run works at a time: the worker lock is a row in the options table, claimed with a single `UPDATE` that only succeeds while the row is free or its time (the database's clock) is over 3 minutes old. It is renewed every minute while the run works and freed when the run ends, even by most fatal errors; when PHP cannot finish its shutdown work (memory ran out, or the process was killed), it frees itself once it is 3 minutes old. A queued deletion of a copy that a row still serves waits until that row is settled. A failing file is only charged an attempt (5 before it is marked failed) while img.pro otherwise answers: the first server error in a row is checked against `GET /v1/usage`, and after 3 in a row the worker tries files of other attachments (up to two) before backing off. Newly queued files cut short a wait that only failing files caused. Deletions img.pro refuses are retried on later runs, and a batch rejected as a whole is split in halves to isolate the bad ids.
 
-Once an hour the worker also checks that copies are still on img.pro, the ones confirmed longest ago first (up to 200, with `GET /v1/images?ids=` and, for ids it leaves out, `GET /v1/images/{id}`). A copy deleted in the App is queued to be copied again, under a new idempotency key. One whose processing failed is deleted and its file listed as failed, for Retry failed files to try again. A blocked one stops being served and is listed as staying on the server. A queued deletion from an earlier key whose copy is in another App's storage (the first path segment of its `src.img.pro` URL) is not sent, since that key's batch delete would report it deleted anyway: it is counted, and the settings page says once that those images stay in the old App.
+Once an hour the worker also checks that copies are still on img.pro, the ones confirmed longest ago first (up to 200, with `GET /v1/images?ids=` and, for ids it leaves out, `GET /v1/images/{id}`). A copy deleted in the project is queued to be copied again, under a new idempotency key. One whose processing failed is deleted and its file listed as failed, for Retry failed files to try again. A blocked one stops being served and is listed as staying on the server. A queued deletion from an earlier key whose copy is in another project's storage (the first path segment of its `src.img.pro` URL) is not sent, since that key's batch delete would report it deleted anyway: it is counted, and the settings page says once that those images stay in the old project.
 
 A run stops without touching anything when the site disconnects or connects another key while it is busy.
 
@@ -82,21 +82,21 @@ Plugins also change the files WordPress made: a watermark on some sizes, or a cr
 
 For such a file the worker uploads the full size first, if it has no copy, and then asks for the full size's URL with `?w=` and the file's width. img.pro makes that picture once, counts one transformation and keeps it. The worker reads it and checks its dimensions (the height may differ by a pixel, which is how far the two round apart) before the row is `synced`. The plugin asks for no quality, so img.pro's own applies. A link to a size in rendered HTML gets `#image.jpg` behind the width, since many lightboxes tell an image link by its extension; browsers do not send it. `post_thumbnail_url` does not, because themes also put it in share links, where a fragment would cut off what follows. The row stores the full size's `imgpro_id` and the URL with its `?w=`. The "?" is what tells such a row from one with an image of its own: it is never deleted or checked on img.pro by itself, and it goes out of service with the full size's copy.
 
-Whether img.pro makes sizes for the App comes from `month.transforms` of `GET /v1/usage` (`ImgPro_CDN_Sync::sizes_state()`), read once per run that needs it:
+Whether img.pro makes sizes for the project comes from `month.transforms` of `GET /v1/usage` (`ImgPro_CDN_Sync::sizes_state()`), read once per run that needs it:
 
 - `room` is true: sizes are made.
 - `room` is not true, and the plan includes some or the add-on is on: the month's are used up. A size img.pro made before is still free, so sizes of copied photos are asked for once; the rest become `waiting`, which page views do not queue again. The worker looks again in its hourly run, or sooner when it runs for new files (at most once in 15 minutes), and so do the settings page when it loads and **Try again now**.
-- Neither: the App has none, and every size is uploaded as a file of its own.
+- Neither: the project has none, and every size is uploaded as a file of its own.
 
 A size img.pro does not make, or answers with other dimensions, is uploaded instead. After a server error the size waits the same way; after three it is uploaded.
 
-Sizes are read from `src.img.pro`, which the server may not reach even though `api.img.pro` answers. With no answer, or three server errors in a row, all sizes become `waiting` while uploads carry on, and each time the worker looks again it tries one, the one tried least. Any answer but a server error, a refusal too, ends this. A size tried three times is uploaded, and after a day all of them are; the settings page says why. When `WP_HTTP_BLOCK_EXTERNAL` blocks the address, they are uploaded at once. An App at a limit on its images still gets the sizes of photos it already has; a size it has to upload is remembered by using up its attempts for asking, and `resume()` gives them back.
+Sizes are read from `src.img.pro`, which the server may not reach even though `api.img.pro` answers. With no answer, or three server errors in a row, all sizes become `waiting` while uploads carry on, and each time the worker looks again it tries one, the one tried least. Any answer but a server error, a refusal too, ends this. A size tried three times is uploaded, and after a day all of them are; the settings page says why. When `WP_HTTP_BLOCK_EXTERNAL` blocks the address, they are uploaded at once. A project at a limit on its images still gets the sizes of photos it already has; a size it has to upload is remembered by using up its attempts for asking, and `resume()` gives them back.
 
 Sites that copied every size with an earlier version keep those copies.
 
 #### At a limit of the plan
 
-`quota_exceeded` is the answer at both limits: the images the App keeps, and the new ones it adds in a month. `ImgPro_CDN_Sync::has_room()` is the one rule that tells from `GET /v1/usage` whether the App takes new images again: `limits.images` has room, and `month.new_images.room` is not `false` (an answer without `month` is judged by the first alone). `room` is img.pro's own answer and is never worked out from the numbers beside it, since more new images can be turned on and still take none.
+`quota_exceeded` is the answer at both limits: the images the project keeps, and the new ones it adds in a month. `ImgPro_CDN_Sync::has_room()` is the one rule that tells from `GET /v1/usage` whether the project takes new images again: `limits.images` has room, and `month.new_images.room` is not `false` (an answer without `month` is judged by the first alone). `room` is img.pro's own answer and is never worked out from the numbers beside it, since more new images can be turned on and still take none.
 
 The worker asks on its hourly run and right after deletions; the settings page and the Media Library ask when they load. So a pause at the month's limit ends on its own within an hour of the new month. A refusal less than a minute old stands on the settings page whatever the usage says, because that page resumes when it loads and loads again when copying pauses.
 
@@ -141,13 +141,13 @@ On a multisite network, content rendered inside `switch_to_blog()` uses that sit
 
 ### Media Library
 
-Copying is gated on the plugin's capability (`manage_imgpro_cdn` or `manage_options`), since copies use up the App's images, plus `edit_post` for each item. Nothing shows while no key is connected or while the site's images are being deleted.
+Copying is gated on the plugin's capability (`manage_imgpro_cdn` or `manage_options`), since copies use up the project's images, plus `edit_post` for each item. Nothing shows while no key is connected or while the site's images are being deleted.
 
 - **List view**: an `img.pro` column (Copied, Queued, Not copied yet, Copy failed with its reason, Stays on your server for files img.pro does not accept, missing files and blocked images, Not an image, or Files not found for an image with no file recorded in the uploads folder), a **Copy to img.pro** row action and a bulk action. Both go through `handle_bulk_actions-upload` and reload the list with a counted notice, like Trash. Statuses for a page of attachments are looked up in one batch.
 - **Attachment details** (media modal) and the **edit screen** (Save box): the same status, a **Copy to img.pro** button that copies in place over admin-ajax, and **Copy img.pro URL**, which uses core's clipboard handlers.
 - A copy queues the image's files with priority and runs the worker for up to 8 seconds on those files only; whatever is left finishes in the background.
 
-There is no "copy everything" control: copying files no page shows would spend the App's images, and the month's new ones and transformations, on files nobody sees.
+There is no "copy everything" control: copying files no page shows would spend the project's images, and the month's new ones and transformations, on files nobody sees.
 
 ### Supported files
 
@@ -157,7 +157,7 @@ JPG, PNG, GIF, WebP, AVIF and HEIC up to 20,000,000 bytes. Anything else (SVG, B
 
 | Hook | Type | Purpose |
 |------|------|---------|
-| `imgpro_cdn_site_label` | filter | Change the label used to scope this site's images in a shared App |
+| `imgpro_cdn_site_label` | filter | Change the label used to scope this site's images in a shared project |
 | `imgpro_cdn_copy_remote_image` | filter | Return false to leave an image from another website alone (`bool`, URL) |
 | `imgpro_cdn_make_size` | filter | Return false to upload a size as it is instead of having img.pro make it (`bool`, file, attachment ID) |
 | `imgpro_cdn_api_base_url` | filter | Point the client at another img.pro API base URL |
@@ -175,7 +175,7 @@ JPG, PNG, GIF, WebP, AVIF and HEIC up to 20,000,000 bytes. Anything else (SVG, B
 
 ## Uninstall
 
-Uninstalling deletes the plugin's options, transients, cron events and the `imgpro_files` table on every site. When Unlimited CDN, which shares some option and capability names, is installed, those shared names are kept. Images on img.pro are kept, so reinstalling and reconnecting to the same App adopts them without uploading again. Connecting a site afresh while its stored label names another address (a copy of a site, such as a staging copy, or a site that moved) gives it its own label and drops the rows it was copied with, so a copy never manages the original site's images. Adoption matches images by the site label stored at connect time, which uninstall deletes: a site whose address changed since it connected can set the old label with the `imgpro_cdn_site_label` filter before reconnecting. To delete them, use **Delete images from img.pro and disconnect** on the settings page first.
+Uninstalling deletes the plugin's options, transients, cron events and the `imgpro_files` table on every site. When Unlimited CDN, which shares some option and capability names, is installed, those shared names are kept. Images on img.pro are kept, so reinstalling and reconnecting to the same project adopts them without uploading again. Connecting a site afresh while its stored label names another address (a copy of a site, such as a staging copy, or a site that moved) gives it its own label and drops the rows it was copied with, so a copy never manages the original site's images. Adoption matches images by the site label stored at connect time, which uninstall deletes: a site whose address changed since it connected can set the old label with the `imgpro_cdn_site_label` filter before reconnecting. To delete them, use **Delete images from img.pro and disconnect** on the settings page first.
 
 ## File Structure
 
@@ -204,7 +204,7 @@ bandwidth-saver/
 
 ## Privacy
 
-The plugin adds no cookies, tracking scripts or analytics. With a key connected it uploads the media library files pages show, and those copied from the Media Library, to the site's own img.pro App, with the site address, attachment ID, size name, file path, byte size and MD5 hash. For an image from another website that a published page shows, it sends img.pro the image's address and the site address, and img.pro fetches the image from that website. The API key is stored encrypted (AES-256-GCM). Images on img.pro are public at their address, without a key. See img.pro's [Terms](https://img.pro/terms) and [Privacy Policy](https://img.pro/privacy).
+The plugin adds no cookies, tracking scripts or analytics. With a key connected it uploads the media library files pages show, and those copied from the Media Library, to the site's own img.pro project, with the site address, attachment ID, size name, file path, byte size and MD5 hash. For an image from another website that a published page shows, it sends img.pro the image's address and the site address, and img.pro fetches the image from that website. The API key is stored encrypted (AES-256-GCM). Images on img.pro are public at their address, without a key. See img.pro's [Terms](https://img.pro/terms) and [Privacy Policy](https://img.pro/privacy).
 
 ## Support
 

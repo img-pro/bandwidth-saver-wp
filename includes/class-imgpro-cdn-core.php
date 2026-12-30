@@ -236,7 +236,7 @@ class ImgPro_CDN_Core {
      * Delete data left by 1.x (managed CDN account, billing and usage caches)
      *
      * 2.0 is a clean break: the managed CDN and self-hosted worker are gone,
-     * and sites connect their own img.pro App instead.
+     * and sites connect their own img.pro project instead.
      *
      * @since 2.0.0
      * @return void

@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Bandwidth Saver: Image CDN
  * Plugin URI: https://github.com/img-pro/bandwidth-saver-wp
- * Description: Serve the images on your pages from your own img.pro App. Each image is copied the first time a page shows it.
- * Version: 2.1.0
+ * Description: Serve the images on your pages from your own img.pro project. Each image is copied the first time a page shows it.
+ * Version: 2.1.1
  * Author: img.pro
  * Author URI: https://img.pro
  * License: GPLv2 or later
@@ -46,7 +46,7 @@ if (version_compare(PHP_VERSION, '7.4', '<')) {
 
 // Define plugin constants
 if (!defined('IMGPRO_CDN_VERSION')) {
-    define('IMGPRO_CDN_VERSION', '2.1.0');
+    define('IMGPRO_CDN_VERSION', '2.1.1');
 }
 if (!defined('IMGPRO_CDN_PLUGIN_DIR')) {
     define('IMGPRO_CDN_PLUGIN_DIR', plugin_dir_path(__FILE__));

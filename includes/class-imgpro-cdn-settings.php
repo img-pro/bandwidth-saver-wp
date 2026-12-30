@@ -36,7 +36,7 @@ class ImgPro_CDN_Settings {
     const PAUSE_NONE = '';
 
     /**
-     * Sync paused: the App reached a limit of its plan, on the images it
+     * Sync paused: the project reached a limit of its plan, on the images it
      * keeps or on the new ones it adds in a month
      *
      * @since 2.0.0
@@ -53,7 +53,7 @@ class ImgPro_CDN_Settings {
     const PAUSE_AUTH = 'auth';
 
     /**
-     * Sync paused: the App is paused or blocked, which stops its keys
+     * Sync paused: the project is paused or blocked, which stops its keys
      * (img.pro answers both with app_suspended)
      *
      * @since 2.0.0
@@ -62,7 +62,7 @@ class ImgPro_CDN_Settings {
     const PAUSE_APP = 'app';
 
     /**
-     * Sync paused: the App is blocked and refuses every write
+     * Sync paused: the project is blocked and refuses every write
      *
      * @since 2.0.0
      * @var string
@@ -70,7 +70,7 @@ class ImgPro_CDN_Settings {
     const PAUSE_BLOCKED = 'blocked';
 
     /**
-     * Sync paused: the App's storage is being deleted
+     * Sync paused: the project's storage is being deleted
      *
      * @since 2.0.0
      * @var string
@@ -78,7 +78,7 @@ class ImgPro_CDN_Settings {
     const PAUSE_DELETING = 'deleting';
 
     /**
-     * img.pro dashboard where users create Apps and API keys
+     * img.pro dashboard where users create projects and API keys
      *
      * @since 2.0.0
      * @var string
@@ -90,7 +90,7 @@ class ImgPro_CDN_Settings {
      *
      * The plugin links to them and does not repeat their limits: a site keeps
      * the version it installed, and the plans may change in the meantime.
-     * Only the connect form names one, what an App stores before it needs a
+     * Only the connect form names one, what a project stores before it needs a
      * plan.
      *
      * @since 2.0.1
@@ -99,7 +99,7 @@ class ImgPro_CDN_Settings {
     const PRICING_URL = 'https://img.pro/product/pricing';
 
     /**
-     * img.pro Billing, which opens the Settings of an App, where its Owner
+     * img.pro Billing, which opens the Settings of a project, where its Owner
      * or an Admin changes its plan
      *
      * @since 2.0.0
@@ -392,9 +392,9 @@ class ImgPro_CDN_Settings {
     }
 
     /**
-     * Label identifying this site's images inside the img.pro App
+     * Label identifying this site's images inside the img.pro project
      *
-     * Several sites can share one App, so every upload is labelled
+     * Several sites can share one project, so every upload is labelled
      * with the site's home URL (host plus path, no scheme). The label is
      * stored when the site connects, so moving the site to a new address
      * does not orphan the images it already uploaded.
