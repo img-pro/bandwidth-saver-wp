@@ -223,6 +223,7 @@ Service provider: img.pro. [Terms of Service](https://img.pro/terms), [Privacy P
 * Changed: img.pro calls an App a project now, and so does the plugin. Nothing changes in your setup or your API key.
 * Changed: On img.pro, the Start plan is $1 a month, and every paid plan can go past the uploads and transformations it includes, up to a spending limit. At a limit on Start, the plugin now says to set or raise it, and it no longer warns you while there is money left.
 * Changed: The steps to get an API key name img.pro's pages and buttons as they are now.
+* Fixed: The plugin also warns you near the month's included uploads when your spending limit is already used up.
 
 = 2.1.0 =
 * New: On img.pro's paid plans, a JPEG or WebP photo is copied to your App once, at its full size, and img.pro makes its other sizes from that copy. A photo that used 4 to 6 images of your App now usually uses 1, and each size img.pro makes counts as one transformation of the month.

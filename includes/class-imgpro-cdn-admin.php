@@ -797,8 +797,8 @@ class ImgPro_CDN_Admin {
         }
 
         $keep = self::room_near_limit($stored);
-        // With the Uploads add-on on and a spending limit, the month goes on past its number
-        $extras = !empty($usage['month']['new_images']['add_on']) && !empty($usage['month']['spending_limit_cents']);
+        // With the Uploads add-on on and money left in the spending limit, the month goes on past its number
+        $extras = !empty($usage['month']['new_images']['add_on']) && !self::spent($usage);
         $add    = $extras ? null : self::room_near_limit(self::get_month_counts($usage));
 
         // Close to both limits, the one that comes first
