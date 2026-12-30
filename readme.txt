@@ -4,7 +4,7 @@ Tags: image cdn, cdn, images, core web vitals, page speed
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,9 +52,7 @@ Your App's first 100 images are free. To keep more than 100, or to add more than
 * **Growth**: 10,000 images, for $10 a month.
 * **Unlimited**: unlimited images, for $29 a month.
 
-Each adds up to 1,000 new images a month.
-
-On Growth and Unlimited, the App's Owner or an Admin can turn on **Uploads** in Billing. The first 1,000 a month are included, then it's $1 for each 1,000, up to a spending limit they write.
+The first 1,000 uploads are included each month. On Growth and Unlimited, the App's Owner or an Admin can go past them: it's $1 for each 1,000, up to a spending limit they set in the App's Settings on img.pro. It begins at zero, so nothing extra is charged until they raise it.
 
 See [img.pro pricing](https://img.pro/product/pricing) for the current plans.
 
@@ -127,10 +125,10 @@ Bandwidth Saver changes image URLs in post content, widgets, featured images and
 
 Copying pauses. Images that were already copied keep loading from img.pro, and new ones keep loading from their original address. The settings page says which limit it is:
 
-* **The images your App keeps.** The App's Owner or an Admin can upgrade it in Billing on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too. Copying starts again on its own once the App has room.
-* **The new images of the month.** Copying starts again on its own on the 1st. To copy sooner, the App's Owner or an Admin can go to Billing on img.pro. On Free, they can upgrade the App. On Start, they can upgrade it and turn on the Uploads add-on. On Growth and Unlimited, they can turn on the Uploads add-on, or raise the spending limit if it is on already. Deleting media does not help here.
+* **The images your App keeps.** The App's Owner or an Admin can upgrade it in its Settings on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too. Copying starts again on its own once the App has room.
+* **The new images of the month.** Copying starts again on its own on the 1st. To copy sooner, the App's Owner or an Admin can open its Settings on img.pro. On Free, they can upgrade the App. On Start, they can upgrade it to Growth or Unlimited and set a spending limit. On Growth and Unlimited, they can set a spending limit, or raise it. Deleting media does not help here.
 
-After a change in Billing, click **Try again now** on the settings page to copy right away.
+After a change there, click **Try again now** on the settings page to copy right away.
 
 Deleting this site's images in the img.pro App itself does not make room for long: WordPress still uses those files, so Bandwidth Saver notices the missing copies (it checks up to 200 of its copies every hour, oldest first) and copies the files again, as new images of the month. Until then, pages load those images from your server.
 
@@ -212,6 +210,11 @@ Service provider: img.pro. [Terms of Service](https://img.pro/terms), [Privacy P
 
 == Changelog ==
 
+= 2.0.4 =
+* Changed: On img.pro, an App's plan, add-ons and spending limit are now in the App's own Settings, and the plugin says so.
+* Changed: When the month's new images are used up, the plugin names what helps on your plan: a spending limit on Growth and Unlimited, or an upgrade on Start and Free.
+* Fixed: The plugin warns you again when few new images are left in the month, also when the Uploads add-on is on without a spending limit.
+
 = 2.0.3 =
 * Changed: img.pro's plans now say how many images an App keeps and how many new ones it adds in a month. Start keeps 1,000, Growth 10,000, and Unlimited as many as you like. Each adds up to 1,000 new ones a month. An App's first 100 images are free.
 * New: The settings page shows how many new images your App added this month, and warns you when few are left.
@@ -282,6 +285,9 @@ Service provider: img.pro. [Terms of Service](https://img.pro/terms), [Privacy P
 * Improved: Unlimited bandwidth for paid tier
 
 == Upgrade Notice ==
+
+= 2.0.4 =
+img.pro moved an App's plan and add-ons to its Settings. This version says where to go when your App reaches a limit, and warns you before it does.
 
 = 2.0.3 =
 img.pro's plans now count the new images an App adds in a month. This version shows that number, and pauses until the 1st when it is used up. Please update: at that limit, the settings page of earlier versions keeps reloading.
