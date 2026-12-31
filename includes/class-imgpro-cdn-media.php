@@ -133,7 +133,7 @@ class ImgPro_CDN_Media {
     /**
      * Whether the current user gets the Media Library tools
      *
-     * Copying spends the App's image allowance, which the site's admins
+     * Copying spends the project's image allowance, which the site's admins
      * manage, so it needs the plugin's capability. Nothing shows while no
      * key is connected or while the site's images are being deleted.
      *
@@ -296,7 +296,7 @@ class ImgPro_CDN_Media {
      * @param int[] $ids Attachment IDs the user may edit.
      * @return array|WP_Error `results` maps each ID to copied, queued,
      *                        failed or unchanged (nothing to copy), and
-     *                        `images` counts the App images their copies
+     *                        `images` counts the project images their copies
      *                        use so far. An error when copying is blocked,
      *                        coded with the pause reason.
      */
@@ -310,7 +310,7 @@ class ImgPro_CDN_Media {
         }
         $pause = (string) $this->settings->get('pause_reason');
         if (ImgPro_CDN_Settings::PAUSE_QUOTA === $pause && ImgPro_CDN_Sync::has_room(ImgPro_CDN_Admin::get_usage($this->settings))) {
-            // The App was upgraded, deletions freed room, or a new month
+            // The project was upgraded, deletions freed room, or a new month
             // started since copying paused; the worker checks that only now
             // and then
             $this->sync->resume();
@@ -342,7 +342,7 @@ class ImgPro_CDN_Media {
             ImgPro_CDN_Sync::wake_for_new_files();
             ImgPro_CDN_Sync::schedule_soon();
             $this->sync->run(ImgPro_CDN_Admin_Ajax::STEP_BUDGET, true);
-            // The run may have paused (the App filled up, say)
+            // The run may have paused (the project filled up, say)
             $this->settings->clear_cache();
         }
 
@@ -528,10 +528,10 @@ class ImgPro_CDN_Media {
         }
         if ($images && 1 === $total) {
             /* translators: %s: Number of images. */
-            $sentences[] = sprintf(_n('Its copy uses %s image in your App.', 'Its copies use %s images in your App.', $images, 'bandwidth-saver'), number_format_i18n($images));
+            $sentences[] = sprintf(_n('Its copy uses %s image in your img.pro project.', 'Its copies use %s images in your img.pro project.', $images, 'bandwidth-saver'), number_format_i18n($images));
         } elseif ($images) {
             /* translators: %s: Number of images. */
-            $sentences[] = sprintf(_n('Their copy uses %s image in your App.', 'Their copies use %s images in your App.', $images, 'bandwidth-saver'), number_format_i18n($images));
+            $sentences[] = sprintf(_n('Their copy uses %s image in your img.pro project.', 'Their copies use %s images in your img.pro project.', $images, 'bandwidth-saver'), number_format_i18n($images));
         }
 
         if ($failed === $total) {
@@ -557,7 +557,7 @@ class ImgPro_CDN_Media {
         if (ImgPro_CDN_Settings::PAUSE_NONE === $pause) {
             return;
         }
-        // The App was upgraded, deletions freed room, or a new month started
+        // The project was upgraded, deletions freed room, or a new month started
         // since copying paused
         if (ImgPro_CDN_Settings::PAUSE_QUOTA === $pause && ImgPro_CDN_Sync::has_room(ImgPro_CDN_Admin::get_usage($this->settings))) {
             $this->sync->resume();
@@ -943,21 +943,21 @@ class ImgPro_CDN_Media {
             return;
         }
 
-        $content  = '<p>' . esc_html__('Bandwidth Saver copies an image to your img.pro App the first time a page shows it, and from then on pages load it from img.pro. Images no page shows are not copied, and use none of your App\'s images, until you copy them.', 'bandwidth-saver') . '</p>';
+        $content  = '<p>' . esc_html__('Bandwidth Saver copies an image to your img.pro project the first time a page shows it, and from then on pages load it from img.pro. Images no page shows are not copied, and use none of your project\'s images, until you copy them.', 'bandwidth-saver') . '</p>';
         if (!$this->settings->is_serving()) {
             $content .= '<p>' . esc_html__('Serve images is off on the Bandwidth Saver settings page, so pages load every image from its original address and ask for no new copies. Copy to img.pro still works.', 'bandwidth-saver') . '</p>';
         }
         $content .= '<p>' . esc_html__('The img.pro column in list view, and the img.pro line in an image\'s details, show where each image is:', 'bandwidth-saver') . '</p>';
         $content .= '<ul>';
-        $content .= '<li>' . wp_kses(__('<strong>Copied</strong> means your App has a copy of the image. While Serve images is on, pages load it from img.pro, and sizes not copied yet are copied when a page shows them.', 'bandwidth-saver'), ['strong' => []]) . '</li>';
+        $content .= '<li>' . wp_kses(__('<strong>Copied</strong> means your project has a copy of the image. While Serve images is on, pages load it from img.pro, and sizes not copied yet are copied when a page shows them.', 'bandwidth-saver'), ['strong' => []]) . '</li>';
         $content .= '<li>' . wp_kses(__('<strong>Queued</strong> means the image is waiting to be copied. It loads from your server until then.', 'bandwidth-saver'), ['strong' => []]) . '</li>';
-        $content .= '<li>' . wp_kses(__('<strong>Not copied yet</strong> means your App has no copy of the image yet. While Serve images is on, it is copied the first time a page shows it.', 'bandwidth-saver'), ['strong' => []]) . '</li>';
+        $content .= '<li>' . wp_kses(__('<strong>Not copied yet</strong> means your project has no copy of the image yet. While Serve images is on, it is copied the first time a page shows it.', 'bandwidth-saver'), ['strong' => []]) . '</li>';
         $content .= '<li>' . wp_kses(__('<strong>Copy failed</strong> means img.pro did not take the image. The reason is shown under the status.', 'bandwidth-saver'), ['strong' => []]) . '</li>';
         $content .= '<li>' . wp_kses(__('<strong>Stays on your server</strong> means img.pro does not accept the file (for example because of its format or size), the file WordPress recorded is missing from the uploads folder, or img.pro blocked it. The reason is shown under the status.', 'bandwidth-saver'), ['strong' => []]) . '</li>';
         $content .= '<li>' . wp_kses(__('<strong>Not an image</strong> means a document, video, audio or other file. These always load from your server.', 'bandwidth-saver'), ['strong' => []]) . '</li>';
         $content .= '<li>' . wp_kses(__('<strong>Files not found</strong> means WordPress has no file recorded for the image in the uploads folder, so Bandwidth Saver cannot copy it. The image loads from its original address.', 'bandwidth-saver'), ['strong' => []]) . '</li>';
         $content .= '</ul>';
-        $content .= '<p>' . wp_kses(__('<strong>Copy to img.pro</strong> copies every size of an image now instead of waiting for a page. To copy several images, select them in list view and choose Copy to img.pro from Bulk actions. This includes sizes no page shows. Each size uses one transformation of the month if img.pro makes it, or one image of your App if it is copied.', 'bandwidth-saver'), ['strong' => []]) . '</p>';
+        $content .= '<p>' . wp_kses(__('<strong>Copy to img.pro</strong> copies every size of an image now instead of waiting for a page. To copy several images, select them in list view and choose Copy to img.pro from Bulk actions. This includes sizes no page shows. Each size uses one transformation of the month if img.pro makes it, or one image of your project if it is copied.', 'bandwidth-saver'), ['strong' => []]) . '</p>';
         // Not looked up: a help tab must not hold up this page with a request to img.pro
         $content .= '<p>' . esc_html(ImgPro_CDN_Admin::sizes_text(null)) . '</p>';
         $content .= '<p>' . wp_kses(__('Bandwidth Saver changes images in post content, widgets, featured images and images output with wp_get_attachment_image(). For an image whose URL a theme or plugin reads directly, such as theme CSS or a social sharing image, copy it and use <strong>Copy img.pro URL</strong> in its details.', 'bandwidth-saver'), ['strong' => []]) . '</p>';

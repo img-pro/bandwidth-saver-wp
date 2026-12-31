@@ -161,8 +161,8 @@ class ImgPro_CDN_Admin {
                 'sessionExpired'    => __('Your session has expired. Reload this page to continue.', 'bandwidth-saver'),
                 'retried'           => __('Failed files queued for copying again.', 'bandwidth-saver'),
                 'confirmDisconnect' => $this->settings->get('removing')
-                    ? __('Stop deleting and disconnect? Images not deleted yet stay in your img.pro App.', 'bandwidth-saver')
-                    : __('Stop serving images from img.pro? Your images stay in your img.pro App.', 'bandwidth-saver'),
+                    ? __('Stop deleting and disconnect? Images not deleted yet stay in your img.pro project.', 'bandwidth-saver')
+                    : __('Stop serving images from img.pro? Your images stay in your img.pro project.', 'bandwidth-saver'),
                 'confirmRemove'     => __('Delete every image this site uploaded to img.pro, then disconnect? This cannot be undone.', 'bandwidth-saver'),
             ],
         ]);
@@ -228,7 +228,7 @@ class ImgPro_CDN_Admin {
         ?>
         <div class="notice notice-warning">
             <p>
-                <strong><?php esc_html_e('Bandwidth Saver 2.0 now serves images from your own img.pro App.', 'bandwidth-saver'); ?></strong>
+                <strong><?php esc_html_e('Bandwidth Saver 2.0 now serves images from your own img.pro project.', 'bandwidth-saver'); ?></strong>
                 <?php esc_html_e('Bandwidth Saver no longer uses the old managed CDN or a self-hosted Cloudflare Worker, so your images load from your own server until you connect an img.pro API key. If you use a page cache, clear it, since cached pages still point to the old CDN.', 'bandwidth-saver'); ?>
                 <a href="<?php echo esc_url(admin_url('options-general.php?page=' . self::PAGE_SLUG)); ?>"><?php esc_html_e('Connect img.pro', 'bandwidth-saver'); ?></a>
             </p>
@@ -237,9 +237,9 @@ class ImgPro_CDN_Admin {
     }
 
     /**
-     * Resume copying when the App has room again
+     * Resume copying when the project has room again
      *
-     * The worker checks a full App only now and then; the App's owner may
+     * The worker checks a full project only now and then; the project's owner may
      * have just upgraded it, deletions freed room, or a new month started.
      * The page then shows the state as it is rather than a pause that no
      * longer applies. A pause that began a moment ago stands (see
@@ -288,11 +288,11 @@ class ImgPro_CDN_Admin {
             'id'      => 'overview',
             'title'   => __('Overview', 'bandwidth-saver'),
             'content' =>
-                '<p>' . esc_html__('Bandwidth Saver serves the images on your pages from your own img.pro App, so they load from img.pro\'s global network instead of your server. Your original files stay on your server.', 'bandwidth-saver') . '</p>' .
-                '<p>' . esc_html__('An image is copied to your App the first time a page shows it. Until its copy is ready, the page loads it from your server. Images no page shows are not copied unless you copy them from the Media Library, so until then they use none of your App\'s images.', 'bandwidth-saver') . '</p>' .
+                '<p>' . esc_html__('Bandwidth Saver serves the images on your pages from your own img.pro project, so they load from img.pro\'s global network instead of your server. Your original files stay on your server.', 'bandwidth-saver') . '</p>' .
+                '<p>' . esc_html__('An image is copied to your project the first time a page shows it. Until its copy is ready, the page loads it from your server. Images no page shows are not copied unless you copy them from the Media Library, so until then they use none of your project\'s images.', 'bandwidth-saver') . '</p>' .
                 '<p>' . esc_html__('Images your posts load from other websites, such as an earlier domain of this site or an image inserted from a URL, are copied the same way: img.pro fetches each one from its address the first time a page shows it. The Images from other websites setting on this screen turns this off.', 'bandwidth-saver') . '</p>' .
                 '<p>' . esc_html(self::sizes_text(self::get_usage($this->settings))) . '</p>' .
-                '<p>' . esc_html__('The App\'s plan sets how many images it keeps, and how many new images and transformations it takes in a month. Sites connected to the same App share them.', 'bandwidth-saver') . '</p>',
+                '<p>' . esc_html__('The project\'s plan sets how many images it keeps, and how many new images and transformations it takes in a month. Sites connected to the same project share them.', 'bandwidth-saver') . '</p>',
         ]);
 
         $strong = ['strong' => []];
@@ -311,7 +311,7 @@ class ImgPro_CDN_Admin {
 
         $screen->set_help_sidebar(
             '<p><strong>' . esc_html__('For more information:', 'bandwidth-saver') . '</strong></p>' .
-            '<p><a href="' . esc_url(ImgPro_CDN_Settings::DASHBOARD_URL) . '">' . esc_html__('Your img.pro Apps', 'bandwidth-saver') . '</a></p>' .
+            '<p><a href="' . esc_url(ImgPro_CDN_Settings::DASHBOARD_URL) . '">' . esc_html__('Your img.pro projects', 'bandwidth-saver') . '</a></p>' .
             '<p><a href="' . esc_url(ImgPro_CDN_Settings::PRICING_URL) . '">' . esc_html__('img.pro plans', 'bandwidth-saver') . '</a></p>' .
             '<p><a href="https://wordpress.org/support/plugin/bandwidth-saver/">' . esc_html__('Support forums', 'bandwidth-saver') . '</a></p>'
         );
@@ -349,7 +349,7 @@ class ImgPro_CDN_Admin {
     }
 
     /**
-     * Images stored in the App and the plan's limit
+     * Images stored in the project and the plan's limit
      *
      * @since 2.0.0
      * @param array|null $usage Usage object.
@@ -373,7 +373,7 @@ class ImgPro_CDN_Admin {
     }
 
     /**
-     * New images the App added this month and how many its plan includes
+     * New images the project added this month and how many its plan includes
      *
      * @since 2.0.3
      * @param array|null $usage Usage object.
@@ -389,7 +389,7 @@ class ImgPro_CDN_Admin {
     }
 
     /**
-     * "1,234 of 10,000" style text for the App's image count
+     * "1,234 of 10,000" style text for the project's image count
      *
      * @since 2.0.0
      * @param array|null $usage Usage object.
@@ -418,7 +418,7 @@ class ImgPro_CDN_Admin {
     }
 
     /**
-     * What the App used this month of something its plan includes
+     * What the project used this month of something its plan includes
      *
      * @since 2.1.0
      * @param array{used: int|null, limit: int|null} $counts Counts.
@@ -429,7 +429,7 @@ class ImgPro_CDN_Admin {
             return null;
         }
         if ($counts['used'] > $counts['limit']) {
-            // The App went past the plan's number, or the plan was larger earlier this month
+            // The project went past the plan's number, or the plan was larger earlier this month
             /* translators: 1: Number used this month, 2: How many the plan includes. */
             return sprintf(__('%1$s (%2$s included)', 'bandwidth-saver'), number_format_i18n($counts['used']), number_format_i18n($counts['limit']));
         }
@@ -437,9 +437,9 @@ class ImgPro_CDN_Admin {
     }
 
     /**
-     * How the sizes WordPress makes count in the App
+     * How the sizes WordPress makes count in the project
      *
-     * It depends on whether the App has transformations, so an App that is
+     * It depends on whether the project has transformations, so a project that is
      * not known yet, or cannot be asked right now, gets both answers.
      *
      * @since 2.1.0
@@ -448,20 +448,20 @@ class ImgPro_CDN_Admin {
      */
     public static function sizes_text($usage) {
         if (!is_array($usage)) {
-            return __('WordPress stores each image in several sizes. If your App has transformations, a JPEG or WebP photo is one image, and each smaller size img.pro makes of it is one transformation. In an App without them, such as a free one, each size a page shows is one image. Cropped sizes, and every size of a PNG, GIF, AVIF or lossless WebP, are always one image each.', 'bandwidth-saver');
+            return __('WordPress stores each image in several sizes. If your project has transformations, a JPEG or WebP photo is one image, and each smaller size img.pro makes of it is one transformation. In a project without them, such as a free one, each size a page shows is one image. Cropped sizes, and every size of a PNG, GIF, AVIF or lossless WebP, are always one image each.', 'bandwidth-saver');
         }
         if (ImgPro_CDN_Sync::SIZES_NONE === ImgPro_CDN_Sync::sizes_state($usage)) {
-            return __('WordPress stores each image in several sizes. Each size a page shows is copied as a file of its own, and is one image in your App.', 'bandwidth-saver');
+            return __('WordPress stores each image in several sizes. Each size a page shows is copied as a file of its own, and is one image in your project.', 'bandwidth-saver');
         }
-        return __('WordPress stores each image in several sizes. A JPEG or WebP photo is copied once, at its full size, and img.pro makes its smaller sizes from that copy as pages show them: the photo is one image in your App, and each size img.pro makes is one transformation. Cropped sizes, and every size of a PNG, GIF, AVIF or lossless WebP, are copied as they are, one image each.', 'bandwidth-saver');
+        return __('WordPress stores each image in several sizes. A JPEG or WebP photo is copied once, at its full size, and img.pro makes its smaller sizes from that copy as pages show them: the photo is one image in your project, and each size img.pro makes is one transformation. Cropped sizes, and every size of a PNG, GIF, AVIF or lossless WebP, are copied as they are, one image each.', 'bandwidth-saver');
     }
 
     /**
-     * Transformations the App used this month and how many its plan includes
+     * Transformations the project used this month and how many its plan includes
      *
      * @since 2.1.0
      * @param array|null $usage Usage object.
-     * @return array{used: int|null, limit: int|null} Nulls when the App has none.
+     * @return array{used: int|null, limit: int|null} Nulls when the project has none.
      */
     private static function get_transform_counts($usage) {
         if (ImgPro_CDN_Sync::SIZES_NONE === ImgPro_CDN_Sync::sizes_state($usage)) {
@@ -476,7 +476,7 @@ class ImgPro_CDN_Admin {
      *
      * @since 2.1.0
      * @param array|null $usage Usage object.
-     * @return string|null Null when the App has none.
+     * @return string|null Null when the project has none.
      */
     public static function format_transform_counts($usage) {
         return self::format_month_line(self::get_transform_counts($usage));
@@ -491,7 +491,7 @@ class ImgPro_CDN_Admin {
      *
      * @since 2.1.0
      * @param array|null $usage Usage object.
-     * @return string Empty while there are plenty, or the App has none.
+     * @return string Empty while there are plenty, or the project has none.
      */
     public static function transform_message($usage) {
         $counts = self::get_transform_counts($usage);
@@ -515,10 +515,10 @@ class ImgPro_CDN_Admin {
 
         if ($on && $spent && !empty($usage['month']['spending_limit_cents'])) {
             /* translators: %s: Number of transformations. */
-            $reached = sprintf(_n('Your App has used %s transformation this month and is at its spending limit.', 'Your App has used %s transformations this month and is at its spending limit.', $counts['used'], 'bandwidth-saver'), number_format_i18n($counts['used']));
+            $reached = sprintf(_n('Your project has used %s transformation this month and is at its spending limit.', 'Your project has used %s transformations this month and is at its spending limit.', $counts['used'], 'bandwidth-saver'), number_format_i18n($counts['used']));
         } else {
-            /* translators: %s: Number of transformations the App's plan includes each month. */
-            $reached = sprintf(_n('Your App has used its %s transformation of this month.', 'Your App has used its %s transformations of this month.', $counts['limit'], 'bandwidth-saver'), number_format_i18n($counts['limit']));
+            /* translators: %s: Number of transformations the project's plan includes each month. */
+            $reached = sprintf(_n('Your project has used its %s transformation of this month.', 'Your project has used its %s transformations of this month.', $counts['limit'], 'bandwidth-saver'), number_format_i18n($counts['limit']));
         }
         /* translators: %s: Date. */
         $until = sprintf(__('Sizes of your photos that img.pro has not made yet load from your server until %s, and are made then on their own.', 'bandwidth-saver'), $date);
@@ -526,12 +526,12 @@ class ImgPro_CDN_Admin {
     }
 
     /**
-     * Whether the App's add-ons have used up its spending limit
+     * Whether the project's add-ons have used up its spending limit
      *
      * One limit covers every add-on, so others can use it up while one is
      * off. img.pro stops at the exact sum, and tells each add-on's cost in
      * whole cents, rounded down: up to 2 of them may be missing here. The
-     * limit is null until the App sets one, which counts as zero.
+     * limit is null until the project sets one, which counts as zero.
      *
      * @since 2.1.0
      * @param array $usage Usage object.
@@ -543,22 +543,22 @@ class ImgPro_CDN_Admin {
     }
 
     /**
-     * Whether the App's plan can go past what it includes in a month
+     * Whether the project's plan can go past what it includes in a month
      *
-     * Only these plans take a spending limit; Start stops at its numbers.
+     * Every paid plan does, Start too since img.pro charges for it by the month.
      *
      * @since 2.1.0
      * @param array $usage Usage object.
      * @return bool
      */
     private static function takes_extras($usage) {
-        return in_array($usage['plan'] ?? '', ['growth', 'unlimited'], true);
+        return in_array($usage['plan'] ?? '', ['start', 'growth', 'unlimited'], true);
     }
 
     /**
-     * What the App's team can do on img.pro for more transformations
+     * What the project's team can do on img.pro for more transformations
      *
-     * Never to turn the add-on on: an App has none while it is off, so its
+     * Never to turn the add-on on: a project has none while it is off, so its
      * sizes are uploaded and nothing here is said (see
      * ImgPro_CDN_Sync::sizes_state()).
      *
@@ -569,7 +569,7 @@ class ImgPro_CDN_Admin {
      */
     private static function transform_step($usage, $spent) {
         if (!self::takes_extras($usage)) {
-            return __('For more, the App\'s Owner or an Admin can upgrade it and set a spending limit in its Settings on img.pro.', 'bandwidth-saver');
+            return __('For more, the project\'s Owner or an Admin can upgrade it in its Settings on img.pro.', 'bandwidth-saver');
         }
         if (!$spent) {
             // There is money left, but the plan takes none now (a payment
@@ -577,8 +577,8 @@ class ImgPro_CDN_Admin {
             return '';
         }
         return empty($usage['month']['spending_limit_cents'])
-            ? __('For more, the App\'s Owner or an Admin can set a spending limit in its Settings on img.pro.', 'bandwidth-saver')
-            : __('For more, the App\'s Owner or an Admin can raise its spending limit in its Settings on img.pro.', 'bandwidth-saver');
+            ? __('For more, the project\'s Owner or an Admin can set a spending limit in its Settings on img.pro.', 'bandwidth-saver')
+            : __('For more, the project\'s Owner or an Admin can raise its spending limit in its Settings on img.pro.', 'bandwidth-saver');
     }
 
     /**
@@ -624,50 +624,50 @@ class ImgPro_CDN_Admin {
      */
     public static function pause_message($reason, $usage, $short = false) {
         if (ImgPro_CDN_Settings::PAUSE_QUOTA === $reason && ImgPro_CDN_Sync::has_room($usage)) {
-            // The App was upgraded, deletions freed room, or a new month started since copying paused
+            // The project was upgraded, deletions freed room, or a new month started since copying paused
             if ($short) {
-                return __('Your App was at its plan\'s limit when Bandwidth Saver last copied an image, and it has room again.', 'bandwidth-saver');
+                return __('Your img.pro project was at its plan\'s limit when Bandwidth Saver last copied an image, and it has room again.', 'bandwidth-saver');
             }
             /* translators: %s: Label of the Try again now button. */
-            return sprintf(__('Your App was at its plan\'s limit when Bandwidth Saver last copied an image, and it has room again. Click %s to copy again.', 'bandwidth-saver'), __('Try again now', 'bandwidth-saver'));
+            return sprintf(__('Your img.pro project was at its plan\'s limit when Bandwidth Saver last copied an image, and it has room again. Click %s to copy again.', 'bandwidth-saver'), __('Try again now', 'bandwidth-saver'));
         }
         if (ImgPro_CDN_Settings::PAUSE_QUOTA === $reason) {
             return self::limit_message($usage, $short);
         }
 
         // img.pro's own words where it has them: a block names no actor and
-        // no reason, and a pause is something the App's owner or an admin did.
-        // A key gets the same answer for a paused App and a blocked one, so
+        // no reason, and a pause is something the project's owner or an admin did.
+        // A key gets the same answer for a paused project and a blocked one, so
         // PAUSE_APP covers both.
         if ($short) {
             $messages = [
                 ImgPro_CDN_Settings::PAUSE_AUTH     => __('img.pro did not accept Bandwidth Saver\'s API key, so no images are copied.', 'bandwidth-saver'),
-                ImgPro_CDN_Settings::PAUSE_APP      => __('Your img.pro App is paused or unavailable, so no images are copied.', 'bandwidth-saver'),
-                ImgPro_CDN_Settings::PAUSE_BLOCKED  => __('This App is unavailable right now. Write to support@img.pro.', 'bandwidth-saver'),
-                ImgPro_CDN_Settings::PAUSE_DELETING => __('This App\'s images are being deleted on img.pro, so it takes no new ones.', 'bandwidth-saver'),
+                ImgPro_CDN_Settings::PAUSE_APP      => __('Your img.pro project is paused or unavailable, so no images are copied.', 'bandwidth-saver'),
+                ImgPro_CDN_Settings::PAUSE_BLOCKED  => __('This img.pro project is unavailable right now. Write to support@img.pro.', 'bandwidth-saver'),
+                ImgPro_CDN_Settings::PAUSE_DELETING => __('This project\'s images are being deleted on img.pro, so it takes no new ones.', 'bandwidth-saver'),
             ];
         } else {
             $messages = [
                 ImgPro_CDN_Settings::PAUSE_AUTH     => __('img.pro did not accept your API key, or the key cannot upload. Paste a key with Read and Write permission below.', 'bandwidth-saver'),
                 /* translators: %s: Label of the Try again now button. */
-                ImgPro_CDN_Settings::PAUSE_APP      => sprintf(__('Your img.pro App is paused or unavailable, and its API keys stop working while it is. Open the App on img.pro to see which, and once it is active again, click %s.', 'bandwidth-saver'), __('Try again now', 'bandwidth-saver')),
-                ImgPro_CDN_Settings::PAUSE_BLOCKED  => __('This App is unavailable right now. Write to support@img.pro.', 'bandwidth-saver'),
-                ImgPro_CDN_Settings::PAUSE_DELETING => __('This App\'s images are being deleted on img.pro, so it takes no new ones. Connect a key from another App below.', 'bandwidth-saver'),
+                ImgPro_CDN_Settings::PAUSE_APP      => sprintf(__('Your img.pro project is paused or unavailable, and its API keys stop working while it is. Open the project on img.pro to see which, and once it is active again, click %s.', 'bandwidth-saver'), __('Try again now', 'bandwidth-saver')),
+                ImgPro_CDN_Settings::PAUSE_BLOCKED  => __('This img.pro project is unavailable right now. Write to support@img.pro.', 'bandwidth-saver'),
+                ImgPro_CDN_Settings::PAUSE_DELETING => __('This project\'s images are being deleted on img.pro, so it takes no new ones. Connect a key from another project below.', 'bandwidth-saver'),
             ];
         }
         return $messages[$reason] ?? '';
     }
 
     /**
-     * Which limit of its plan the App reached, and what to do about it
+     * Which limit of its plan the project reached, and what to do about it
      *
-     * Names the plan the App is on, never the ones above it: img.pro may
-     * change what it sells, and the App's Settings show the plans that have
+     * Names the plan the project is on, never the ones above it: img.pro may
+     * change what it sells, and the project's Settings show the plans that have
      * room. With both limits reached it tells the one on the images kept,
      * since an upgrade fixes that one and waiting for the month does not.
      *
      * @since 2.0.3
-     * @param array|null $usage Usage object of an App without room, or null when img.pro did not answer.
+     * @param array|null $usage Usage object of a project without room, or null when img.pro did not answer.
      * @param bool       $short See pause_message().
      * @return string
      */
@@ -680,28 +680,28 @@ class ImgPro_CDN_Admin {
         $limit = self::get_image_counts($usage)['limit'];
 
         if (!is_array($usage)) {
-            $reached = __('Your App is at a limit of its plan.', 'bandwidth-saver');
-            $step    = __('The App\'s Owner or an Admin can make room in its Settings on img.pro.', 'bandwidth-saver');
+            $reached = __('Your img.pro project is at a limit of its plan.', 'bandwidth-saver');
+            $step    = __('The project\'s Owner or an Admin can make room in its Settings on img.pro.', 'bandwidth-saver');
         } else {
-            $reached = __('Your App is at its plan\'s limit of images.', 'bandwidth-saver');
+            $reached = __('Your img.pro project is at its plan\'s limit of images.', 'bandwidth-saver');
             if ('' !== $plan && null !== $limit) {
-                /* translators: 1: Name of the App's plan, 2: The plan's image limit. */
-                $reached = sprintf(__('Your App is at the %1$s limit of %2$s images.', 'bandwidth-saver'), $plan, number_format_i18n($limit));
+                /* translators: 1: Name of the project's plan, 2: The plan's image limit. */
+                $reached = sprintf(__('Your img.pro project is at the %1$s limit of %2$s images.', 'bandwidth-saver'), $plan, number_format_i18n($limit));
             }
             // Deleting media does not help once the month's new images are used up too
             $step = !$short && ImgPro_CDN_Sync::can_add_more($usage)
-                ? __('The App\'s Owner or an Admin can upgrade it in its Settings on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too.', 'bandwidth-saver')
-                : __('The App\'s Owner or an Admin can upgrade it in its Settings on img.pro.', 'bandwidth-saver');
+                ? __('The project\'s Owner or an Admin can upgrade it in its Settings on img.pro, or you can delete media you no longer use in WordPress, which deletes its copies too.', 'bandwidth-saver')
+                : __('The project\'s Owner or an Admin can upgrade it in its Settings on img.pro.', 'bandwidth-saver');
         }
 
         if ($short) {
             return implode(' ', [$reached, __('New images keep loading from their original address.', 'bandwidth-saver'), $step]);
         }
-        return implode(' ', [$reached, self::address_text(), $step, __('Copying starts again on its own once the App has room.', 'bandwidth-saver')]);
+        return implode(' ', [$reached, self::address_text(), $step, __('Copying starts again on its own once the project has room.', 'bandwidth-saver')]);
     }
 
     /**
-     * What to say once the App added all the new images it can this month
+     * What to say once the project added all the new images it can this month
      *
      * Never suggests deleting media: a deleted image gives nothing back in
      * the month.
@@ -717,31 +717,27 @@ class ImgPro_CDN_Admin {
         $on     = !empty($month['new_images']['add_on']);
         $limit  = (int) ($month['spending_limit_cents'] ?? 0);
         $spent  = self::spent($usage);
-        $larger = self::takes_extras($usage);
+        $paid   = self::takes_extras($usage);
 
         if ($on && $spent && $limit > 0) {
             /* translators: %s: Number of images. */
-            $reached = sprintf(_n('Your App has added %s new image this month and is at its spending limit.', 'Your App has added %s new images this month and is at its spending limit.', (int) $counts['used'], 'bandwidth-saver'), number_format_i18n((int) $counts['used']));
-            $step    = __('To copy sooner, the App\'s Owner or an Admin can raise its spending limit in its Settings on img.pro.', 'bandwidth-saver');
+            $reached = sprintf(_n('Your img.pro project has added %s new image this month and is at its spending limit.', 'Your img.pro project has added %s new images this month and is at its spending limit.', (int) $counts['used'], 'bandwidth-saver'), number_format_i18n((int) $counts['used']));
+            $step    = __('To copy sooner, the project\'s Owner or an Admin can raise its spending limit in its Settings on img.pro.', 'bandwidth-saver');
         } else {
-            /* translators: %s: Number of new images the App's plan includes each month. */
-            $reached = sprintf(_n('Your App has added its %s new image of this month.', 'Your App has added its %s new images of this month.', (int) $counts['limit'], 'bandwidth-saver'), number_format_i18n((int) $counts['limit']));
-            if ($larger && $on && !$spent) {
+            /* translators: %s: Number of new images the project's plan includes each month. */
+            $reached = sprintf(_n('Your img.pro project has added its %s new image of this month.', 'Your img.pro project has added its %s new images of this month.', (int) $counts['limit'], 'bandwidth-saver'), number_format_i18n((int) $counts['limit']));
+            if ($paid && $on && !$spent) {
                 // The Uploads add-on is on and has money left, but the plan
                 // takes none now (a payment failed, say): only the day is sure
                 $step = '';
-            } elseif ($larger && $on) {
-                $step = __('To copy sooner, the App\'s Owner or an Admin can set a spending limit in its Settings on img.pro.', 'bandwidth-saver');
-            } elseif ($larger) {
+            } elseif ($paid && $on) {
+                $step = __('To copy sooner, the project\'s Owner or an Admin can set a spending limit in its Settings on img.pro.', 'bandwidth-saver');
+            } elseif ($paid) {
                 $step = $spent
-                    ? __('To copy sooner, the App\'s Owner or an Admin can turn on the Uploads add-on and raise the spending limit in its Settings on img.pro.', 'bandwidth-saver')
-                    : __('To copy sooner, the App\'s Owner or an Admin can turn on the Uploads add-on in its Settings on img.pro.', 'bandwidth-saver');
-            } elseif ('start' === ($usage['plan'] ?? '')) {
-                // The larger plans include the same new images, and can go
-                // past them with a spending limit
-                $step = __('To copy sooner, the App\'s Owner or an Admin can upgrade it and set a spending limit in its Settings on img.pro.', 'bandwidth-saver');
+                    ? __('To copy sooner, the project\'s Owner or an Admin can turn on the Uploads add-on and raise the spending limit in its Settings on img.pro.', 'bandwidth-saver')
+                    : __('To copy sooner, the project\'s Owner or an Admin can turn on the Uploads add-on in its Settings on img.pro.', 'bandwidth-saver');
             } else {
-                $step = __('To copy sooner, the App\'s Owner or an Admin can upgrade it in its Settings on img.pro.', 'bandwidth-saver');
+                $step = __('To copy sooner, the project\'s Owner or an Admin can upgrade it in its Settings on img.pro.', 'bandwidth-saver');
             }
         }
 
@@ -757,7 +753,7 @@ class ImgPro_CDN_Admin {
     }
 
     /**
-     * Where images load from while the App is at a limit
+     * Where images load from while the project is at a limit
      *
      * @since 2.0.3
      * @return string
@@ -767,7 +763,7 @@ class ImgPro_CDN_Admin {
     }
 
     /**
-     * Day the App can add new images again, in the site's language and format
+     * Day the project can add new images again, in the site's language and format
      *
      * img.pro's months are UTC's, so the day is told in UTC: in a time zone
      * of the Americas it would be the last of the month.
@@ -785,7 +781,7 @@ class ImgPro_CDN_Admin {
     }
 
     /**
-     * Warning for an App close to a limit, or at one before copying paused
+     * Warning for a project close to a limit, or at one before copying paused
      *
      * @since 2.0.3
      * @param array|null $usage Usage object.
@@ -801,18 +797,18 @@ class ImgPro_CDN_Admin {
         }
 
         $keep = self::room_near_limit($stored);
-        // With the Uploads add-on on and a spending limit, the month goes on past its number
-        $extras = !empty($usage['month']['new_images']['add_on']) && !empty($usage['month']['spending_limit_cents']);
+        // With the Uploads add-on on and money left in the spending limit, the month goes on past its number
+        $extras = !empty($usage['month']['new_images']['add_on']) && !self::spent($usage);
         $add    = $extras ? null : self::room_near_limit(self::get_month_counts($usage));
 
         // Close to both limits, the one that comes first
         if (null !== $add && (null === $keep || $add < $keep)) {
             /* translators: 1: Number of images, 2: Date. */
-            return sprintf(_n('Your App can add %1$s more new image this month. After that, new images keep loading from their original address until %2$s.', 'Your App can add %1$s more new images this month. After that, new images keep loading from their original address until %2$s.', $add, 'bandwidth-saver'), number_format_i18n($add), self::month_reset_date($usage));
+            return sprintf(_n('Your project can add %1$s more new image this month. After that, new images keep loading from their original address until %2$s.', 'Your project can add %1$s more new images this month. After that, new images keep loading from their original address until %2$s.', $add, 'bandwidth-saver'), number_format_i18n($add), self::month_reset_date($usage));
         }
         if (null !== $keep) {
             /* translators: %s: Number of images. */
-            return sprintf(_n('Your App has room for %s more image. When it reaches its limit, new images keep loading from their original address.', 'Your App has room for %s more images. When it reaches its limit, new images keep loading from their original address.', $keep, 'bandwidth-saver'), number_format_i18n($keep));
+            return sprintf(_n('Your project has room for %s more image. When it reaches its limit, new images keep loading from their original address.', 'Your project has room for %s more images. When it reaches its limit, new images keep loading from their original address.', $keep, 'bandwidth-saver'), number_format_i18n($keep));
         }
         return '';
     }
@@ -830,7 +826,7 @@ class ImgPro_CDN_Admin {
     }
 
     /**
-     * Why copying is paused, reading the App's usage only when it matters
+     * Why copying is paused, reading the project's usage only when it matters
      *
      * Only the quota messages name the plan and its limits, so other pauses
      * cost no request to img.pro (for a rejected key it would fail anyway).
@@ -858,7 +854,7 @@ class ImgPro_CDN_Admin {
             case 'scanning':
                 return __('Scanning your Media Library…', 'bandwidth-saver');
             case 'matching':
-                return __('Checking which files are already in your App…', 'bandwidth-saver');
+                return __('Checking which files are already in your project…', 'bandwidth-saver');
             case 'uploading':
                 /* translators: %s: Number of files. */
                 return sprintf(_n('Copying %s file to img.pro…', 'Copying %s files to img.pro…', (int) $status['pending'], 'bandwidth-saver'), number_format_i18n((int) $status['pending']));
@@ -953,19 +949,19 @@ class ImgPro_CDN_Admin {
      * @return void
      */
     private function render_connect_form($reconnect = false) {
-        $key_step = __('In the App, open API Keys and choose New key. Keep Read and Write ticked. img.pro shows the key once, so copy it.', 'bandwidth-saver');
+        $key_step = __('In a new project, choose Create a key. In any other, open API keys and choose New key, with Read and Write ticked. img.pro shows the key once, so copy it.', 'bandwidth-saver');
         ?>
         <h2 class="title"><?php echo $reconnect ? esc_html__('Replace your API key', 'bandwidth-saver') : esc_html__('Connect img.pro', 'bandwidth-saver'); ?></h2>
         <?php if ($reconnect) : ?>
             <p><?php echo esc_html($key_step); ?></p>
         <?php else : ?>
-            <p><?php esc_html_e('Bandwidth Saver serves the images on your pages from your own img.pro App. It copies each image to your App the first time a page shows it, and your original files stay on your server.', 'bandwidth-saver'); ?></p>
+            <p><?php esc_html_e('Bandwidth Saver serves the images on your pages from your own img.pro project. It copies each image to your project the first time a page shows it, and your original files stay on your server.', 'bandwidth-saver'); ?></p>
             <ol>
                 <li>
                     <?php
                     printf(
                         /* translators: %s: Link to the img.pro dashboard. */
-                        esc_html__('Sign in at %s and create an App. Its first 100 images are free.', 'bandwidth-saver'),
+                        esc_html__('Sign in at %s and open a project. A new account starts with one, and New project makes another. A project\'s first 100 images are free.', 'bandwidth-saver'),
                         '<a href="' . esc_url(ImgPro_CDN_Settings::DASHBOARD_URL) . '">img.pro</a>'
                     );
                     ?>
@@ -980,7 +976,7 @@ class ImgPro_CDN_Admin {
                     <th scope="row"><label for="imgpro-api-key"><?php esc_html_e('API key', 'bandwidth-saver'); ?></label></th>
                     <td>
                         <input type="password" id="imgpro-api-key" class="regular-text code" placeholder="img_sk_live_…" spellcheck="false" autocomplete="off" aria-describedby="imgpro-api-key-description" required>
-                        <p class="description" id="imgpro-api-key-description"><?php esc_html_e('On a paid plan, a JPEG or WebP photo is one image in your App, and img.pro makes its smaller sizes. On Free, each size a page shows is one image.', 'bandwidth-saver'); ?> <a href="<?php echo esc_url(ImgPro_CDN_Settings::PRICING_URL); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('See img.pro\'s plans', 'bandwidth-saver'); ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', 'bandwidth-saver'); ?></span></a></p>
+                        <p class="description" id="imgpro-api-key-description"><?php esc_html_e('On a paid plan, a JPEG or WebP photo is one image in your project, and img.pro makes its smaller sizes. On Free, each size a page shows is one image.', 'bandwidth-saver'); ?> <a href="<?php echo esc_url(ImgPro_CDN_Settings::PRICING_URL); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('See img.pro\'s plans', 'bandwidth-saver'); ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', 'bandwidth-saver'); ?></span></a></p>
                         <div id="imgpro-connect-error" class="notice notice-error inline hidden"><p></p></div>
                     </td>
                 </tr>
@@ -1039,9 +1035,9 @@ class ImgPro_CDN_Admin {
         ?>
         <h2 class="title"><?php esc_html_e('Disconnect', 'bandwidth-saver'); ?></h2>
         <?php if ($removing) : ?>
-            <p><?php esc_html_e('Disconnecting now stops deleting and forgets your API key. Images not deleted yet stay in your App.', 'bandwidth-saver'); ?></p>
+            <p><?php esc_html_e('Disconnecting now stops deleting and forgets your API key. Images not deleted yet stay in your img.pro project.', 'bandwidth-saver'); ?></p>
         <?php else : ?>
-            <p><?php esc_html_e('Disconnecting stops serving images from img.pro and forgets your API key. Choose whether to keep this site\'s copies in your App or delete them.', 'bandwidth-saver'); ?></p>
+            <p><?php esc_html_e('Disconnecting stops serving images from img.pro and forgets your API key. Choose whether to keep this site\'s copies in your img.pro project or delete them.', 'bandwidth-saver'); ?></p>
         <?php endif; ?>
         <p>
             <button type="button" class="button" id="imgpro-disconnect"><?php esc_html_e('Disconnect and keep images', 'bandwidth-saver'); ?></button>
@@ -1073,7 +1069,7 @@ class ImgPro_CDN_Admin {
                                 <input name="enabled" type="checkbox" id="imgpro-enabled" value="1" <?php checked((bool) $this->settings->get('enabled')); ?>>
                                 <?php esc_html_e('Load images on your pages from img.pro', 'bandwidth-saver'); ?>
                             </label>
-                            <p class="description"><?php esc_html_e('When a page shows an image for the first time, Bandwidth Saver copies it to your App, and the page loads it from img.pro once the copy is ready. While this is off, every image loads from its original address and pages ask for no new copies. Copy to img.pro in the Media Library works either way.', 'bandwidth-saver'); ?></p>
+                            <p class="description"><?php esc_html_e('When a page shows an image for the first time, Bandwidth Saver copies it to your img.pro project, and the page loads it from img.pro once the copy is ready. While this is off, every image loads from its original address and pages ask for no new copies. Copy to img.pro in the Media Library works either way.', 'bandwidth-saver'); ?></p>
                         </fieldset>
                     </td>
                 </tr>
@@ -1086,7 +1082,7 @@ class ImgPro_CDN_Admin {
                                 <input name="remote" type="checkbox" id="imgpro-remote" value="1" <?php checked((bool) $this->settings->get('remote')); ?>>
                                 <?php esc_html_e('Copy images that pages load from other websites', 'bandwidth-saver'); ?>
                             </label>
-                            <p class="description"><?php esc_html_e('Posts can show images from other addresses, such as an earlier domain of this site or an image inserted from a URL. img.pro copies such an image from its address the first time a page shows it, and each one counts as an image in your App. Copy only images you have the right to use.', 'bandwidth-saver'); ?></p>
+                            <p class="description"><?php esc_html_e('Posts can show images from other addresses, such as an earlier domain of this site or an image inserted from a URL. img.pro copies such an image from its address the first time a page shows it, and each one counts as an image in your project. Copy only images you have the right to use.', 'bandwidth-saver'); ?></p>
                         </fieldset>
                     </td>
                 </tr>
@@ -1109,7 +1105,7 @@ class ImgPro_CDN_Admin {
             'synced'   => [__('Copied', 'bandwidth-saver'), __('Sizes img.pro made from a photo\'s copy are counted here too.', 'bandwidth-saver')],
             'remote'   => [__('From other websites', 'bandwidth-saver'), __('Copies of images pages load from other websites, included in Copied.', 'bandwidth-saver')],
             'pending'  => [__('Queued', 'bandwidth-saver'), __('Pages showed these files, or someone copied them from the Media Library. They keep loading from their original address until their copies are ready.', 'bandwidth-saver')],
-            'waiting'  => [__('Waiting for img.pro', 'bandwidth-saver'), __('Sizes img.pro makes later: once your App has transformations again, once this site\'s server can reach them, or once a photo hidden in your App is shown again. They load from your server until then.', 'bandwidth-saver')],
+            'waiting'  => [__('Waiting for img.pro', 'bandwidth-saver'), __('Sizes img.pro makes later: once your project has transformations again, once this site\'s server can reach them, or once a photo hidden in your project is shown again. They load from your server until then.', 'bandwidth-saver')],
             // Pages ask for copies only while they are served from img.pro
             'idle'     => [__('Not copied yet', 'bandwidth-saver'), $this->settings->is_serving() ? __('Copied when a page shows them.', 'bandwidth-saver') : ''],
             'failed'   => [__('Copy failed', 'bandwidth-saver'), ''],
@@ -1118,7 +1114,7 @@ class ImgPro_CDN_Admin {
         ];
         ?>
         <h2 class="title"><?php esc_html_e('Copying to img.pro', 'bandwidth-saver'); ?></h2>
-        <p><?php esc_html_e('Bandwidth Saver copies an image to your App the first time a page shows it. Images no page shows are not copied, and use none of your App\'s images, until you copy them.', 'bandwidth-saver'); ?></p>
+        <p><?php esc_html_e('Bandwidth Saver copies an image to your img.pro project the first time a page shows it. Images no page shows are not copied, and use none of your project\'s images, until you copy them.', 'bandwidth-saver'); ?></p>
         <?php $this->render_status_line($status, $usage); ?>
         <?php $unreachable = self::unreachable_message($status, $usage); ?>
         <div class="notice notice-warning inline<?php echo '' === $unreachable ? ' hidden' : ''; ?>" id="imgpro-unreachable-notice">
@@ -1179,8 +1175,8 @@ class ImgPro_CDN_Admin {
     /**
      * Whether Try again now applies to a sync status
      *
-     * Quota, paused-App and blocked-App pauses resume once the problem is
-     * fixed on img.pro. A key problem, or an App being deleted, needs a new
+     * Quota, paused-project and blocked-project pauses resume once the problem is
+     * fixed on img.pro. A key problem, or a project being deleted, needs a new
      * key instead. A wait after repeated errors can grow to an hour, so it
      * can be cut short too, and so can the wait of sizes img.pro makes later,
      * unless the month's transformations are used up: the notice about those
@@ -1315,9 +1311,9 @@ class ImgPro_CDN_Admin {
     }
 
     /**
-     * Notice, shown once, about copies left in an App this site no longer uses
+     * Notice, shown once, about copies left in a project this site no longer uses
      *
-     * Deletions queued under an earlier key name copies in that App's
+     * Deletions queued under an earlier key name copies in that project's
      * storage, which the current key cannot delete.
      *
      * @since 2.0.0
@@ -1335,7 +1331,7 @@ class ImgPro_CDN_Admin {
                 <?php
                 printf(
                     /* translators: %s: Number of images. */
-                    esc_html(_n('%s image this site no longer uses is still in the App it used before, because this site now uses another App. You can delete it in that App on img.pro.', '%s images this site no longer uses are still in the App it used before, because this site now uses another App. You can delete them in that App on img.pro.', $count, 'bandwidth-saver')),
+                    esc_html(_n('%s image this site no longer uses is still in the img.pro project it used before, because this site now uses another project. You can delete it in that project on img.pro.', '%s images this site no longer uses are still in the img.pro project it used before, because this site now uses another project. You can delete them in that project on img.pro.', $count, 'bandwidth-saver')),
                     esc_html(number_format_i18n($count))
                 );
                 ?>
@@ -1361,7 +1357,7 @@ class ImgPro_CDN_Admin {
                 <?php
                 printf(
                     /* translators: %s: Number of images. */
-                    esc_html(_n('%s image could not be deleted from img.pro. You can delete it in your img.pro App.', '%s images could not be deleted from img.pro. You can delete them in your img.pro App.', $leftover, 'bandwidth-saver')),
+                    esc_html(_n('%s image could not be deleted from img.pro. You can delete it in your img.pro project.', '%s images could not be deleted from img.pro. You can delete them in your img.pro project.', $leftover, 'bandwidth-saver')),
                     esc_html(number_format_i18n($leftover))
                 );
                 ?>
@@ -1415,7 +1411,7 @@ class ImgPro_CDN_Admin {
     }
 
     /**
-     * Plan, image counts and transformations of the connected App
+     * Plan, image counts and transformations of the connected project
      *
      * @since 2.0.0
      * @param array|null $usage    Usage object.
@@ -1428,7 +1424,7 @@ class ImgPro_CDN_Admin {
         $transforms = self::format_transform_counts($usage);
         $message    = $removing ? '' : self::transform_message($usage);
         ?>
-        <h2 class="title"><?php esc_html_e('Your img.pro App', 'bandwidth-saver'); ?></h2>
+        <h2 class="title"><?php esc_html_e('Your img.pro project', 'bandwidth-saver'); ?></h2>
         <table class="form-table imgpro-counts" role="presentation">
             <?php if (!empty($usage['plan'])) : ?>
                 <tr>
@@ -1441,7 +1437,7 @@ class ImgPro_CDN_Admin {
                 <th scope="row"><?php esc_html_e('Images stored', 'bandwidth-saver'); ?></th>
                 <td>
                     <p id="imgpro-usage-images"><?php echo esc_html(self::format_image_counts($usage)); ?></p>
-                    <p class="description"><?php esc_html_e('Every site connected to this App counts toward this total.', 'bandwidth-saver'); ?></p>
+                    <p class="description"><?php esc_html_e('Every site connected to this project counts toward this total.', 'bandwidth-saver'); ?></p>
                 </td>
             </tr>
             <tr id="imgpro-row-new-images"<?php echo null === $new_images ? ' class="hidden"' : ''; ?>>
@@ -1464,13 +1460,13 @@ class ImgPro_CDN_Admin {
         </table>
         <?php
         // A quota pause has its own notice, and while every image is being
-        // deleted the App's room does not matter
+        // deleted the project's room does not matter
         $warning = !$removing && ImgPro_CDN_Settings::PAUSE_QUOTA !== $status['pause_reason'] ? self::limit_warning($usage) : '';
         if ('' !== $warning) {
             echo '<div class="notice notice-warning inline"><p>' . esc_html($warning) . '</p></div>';
         }
         ?>
-        <p><a href="<?php echo esc_url(ImgPro_CDN_Settings::DASHBOARD_URL); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Manage your App on img.pro', 'bandwidth-saver'); ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', 'bandwidth-saver'); ?></span></a></p>
+        <p><a href="<?php echo esc_url(ImgPro_CDN_Settings::DASHBOARD_URL); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Manage your project on img.pro', 'bandwidth-saver'); ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', 'bandwidth-saver'); ?></span></a></p>
         <?php
     }
 }

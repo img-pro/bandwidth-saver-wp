@@ -803,7 +803,7 @@ class ImgPro_CDN_Rewriter {
      *
      * Signed or expiring links and cache-busters give the same picture a
      * new address on each view, and each address would become a new copy
-     * in the App. The picture they show may also expire on purpose.
+     * in the project. The picture they show may also expire on purpose.
      *
      * @since 2.0.0
      * @param string $query Query string.
@@ -878,7 +878,7 @@ class ImgPro_CDN_Rewriter {
     /**
      * Whether this request may queue new images from other websites
      *
-     * Copies spend the App's image allowance, which the site's admins
+     * Copies spend the project's image allowance, which the site's admins
      * manage. A preview, or a post that is not public yet, shows content no
      * admin has approved (a contributor's draft), so it only uses copies
      * that already exist.

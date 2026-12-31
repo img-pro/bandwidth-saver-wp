@@ -37,7 +37,7 @@ if (!defined('ABSPATH')) {
  *
  * Files are copied on demand: a file stays idle until a page shows it
  * (see get_urls()) or someone copies it from the Media Library, so files
- * no page uses never count against the App's image limit.
+ * no page uses never count against the project's image limit.
  *
  * Deletion rows have no file hash, so a new file can reuse the path
  * while the old copy is still waiting to be deleted.
@@ -432,7 +432,7 @@ class ImgPro_CDN_Files {
         }
 
         // An image from another website gets its row the first time a page
-        // shows it, up to a number per request, so one page cannot fill the App
+        // shows it, up to a number per request, so one page cannot fill the project
         $queued = 0;
         $new    = $remote && $queue_new ? array_slice(array_diff_key($missing, $known), 0, max(0, ImgPro_CDN_Rewriter::REMOTE_PER_REQUEST - self::$remote_added), true) : [];
         if (!empty($new)) {
@@ -1374,7 +1374,7 @@ class ImgPro_CDN_Files {
     /**
      * Give sizes set for upload during a pause all their attempts
      *
-     * A size img.pro does not make has to be uploaded, which an App at a
+     * A size img.pro does not make has to be uploaded, which a project at a
      * limit on its images cannot take. The worker then uses up the attempts
      * for asking img.pro, so that it is not compared and asked for again in
      * every run (see ImgPro_CDN_Sync::pending_sizes_step()). They were never
@@ -1398,7 +1398,7 @@ class ImgPro_CDN_Files {
     /**
      * Queued sizes of photos whose full size is copied
      *
-     * What img.pro can still make for an App that takes no new images. Most
+     * What img.pro can still make for a project that takes no new images. Most
      * of them may be sizes it cannot make, which stay queued, so a run goes
      * on from the last one it looked at.
      *
@@ -1433,7 +1433,7 @@ class ImgPro_CDN_Files {
      * is the full size that goes, the sizes made from it are queued again.
      * Decided by the row as stored, not as the caller read it: the worker
      * may have copied the file since, and that copy must be queued for
-     * deletion rather than forgotten in the App.
+     * deletion rather than forgotten in the project.
      *
      * Only the worker changes a row's copy meanwhile: mark_synced() or
      * mark_made() gives it one, and mark_lost() or mark_processing_failed()
@@ -1446,7 +1446,7 @@ class ImgPro_CDN_Files {
      * Not covered: an upload whose answer never arrived is known only to
      * its idempotency key, so retiring its row forgets that copy. The
      * matching step after a reconnect deletes it while a row still names
-     * the file; otherwise it stays in the App.
+     * the file; otherwise it stays in the project.
      *
      * @param object $row Table row (its ID and file are used).
      * @return void
@@ -1732,7 +1732,7 @@ class ImgPro_CDN_Files {
      *
      * The row may have been retired by another request (the attachment was
      * deleted or regenerated) while the file uploaded. The new copy is then
-     * queued for deletion instead of being left untracked in the App.
+     * queued for deletion instead of being left untracked in the project.
      *
      * The same image can also arrive twice: two runs that uploaded the file
      * under the same idempotency key get the same image back. The row then
@@ -1748,7 +1748,7 @@ class ImgPro_CDN_Files {
      *                   still queued, the next upload sends the same key and,
      *                   within KEY_RENEW_SECONDS, gets this image back; if it
      *                   was retired meanwhile and the deletion could not be
-     *                   queued, the copy stays in the App unnamed.
+     *                   queued, the copy stays in the project unnamed.
      */
     public static function mark_synced($row, $imgpro_id, $url) {
         global $wpdb;
@@ -1800,7 +1800,7 @@ class ImgPro_CDN_Files {
             if (self::queue_deletion($imgpro_id, $row, $url) || self::queue_deletion($imgpro_id, $row, $url)) {
                 return false;
             }
-            // The copy is in the App and no row names it
+            // The copy is in the project and no row names it
             return null;
         }
         return true;
@@ -1830,7 +1830,7 @@ class ImgPro_CDN_Files {
      *
      * @param string $imgpro_id img.pro image id.
      * @param object $row       Row the image was uploaded for.
-     * @param string $url       The image's img.pro URL, which tells the App
+     * @param string $url       The image's img.pro URL, which tells the project
      *                          storage it is in (see delete_step()).
      * @return bool Whether the deletion was queued.
      */
@@ -1850,7 +1850,7 @@ class ImgPro_CDN_Files {
     }
 
     /**
-     * App storage an img.pro URL belongs to
+     * Project storage an img.pro URL belongs to
      *
      * Copies are served at https://src.img.pro/{storage}/{id}.{ext}.
      *
@@ -1867,7 +1867,7 @@ class ImgPro_CDN_Files {
     }
 
     /**
-     * App storage of the copies made with the current key, going by the
+     * Project storage of the copies made with the current key, going by the
      * newest one
      *
      * @return string See storage_of(); empty while nothing is copied.
@@ -1924,7 +1924,7 @@ class ImgPro_CDN_Files {
     }
 
     /**
-     * A copy img.pro no longer has (deleted in the App): stop serving it and
+     * A copy img.pro no longer has (deleted in the project): stop serving it and
      * copy the file again
      *
      * The file was in use, so it is queued at once rather than left for a
@@ -2038,9 +2038,9 @@ class ImgPro_CDN_Files {
     }
 
     /**
-     * Record an image from another website found in the App
+     * Record an image from another website found in the project
      *
-     * After a reconnect the App still holds the earlier imports, and no
+     * After a reconnect the project still holds the earlier imports, and no
      * row names them. The image becomes the copy of its address, so pages
      * use it rather than importing the address again.
      *
@@ -2138,7 +2138,7 @@ class ImgPro_CDN_Files {
      * attempt made nor be kept from making a second one. So a key first
      * sent KEY_RENEW_SECONDS ago is replaced (a retry, see requeue()) before
      * the next attempt. An image an earlier attempt made without its answer
-     * arriving then stays in the App until the matching step after a
+     * arriving then stays in the project until the matching step after a
      * reconnect finds it.
      *
      * @param object $row Table row, updated in place.
@@ -2478,7 +2478,7 @@ class ImgPro_CDN_Files {
      * @param int[] $attachment_ids Attachment IDs.
      * @return array Map of attachment ID => summary: counts per status
      *               (copied, queued, waiting, idle, failed, skipped, total),
-     *               the App images those copies are (`images`: a size img.pro
+     *               the project images those copies are (`images`: a size img.pro
      *               made is none), the latest failure and skip reasons, the
      *               img.pro URL of the full size once copied, and whether it
      *               is an image.

@@ -3,7 +3,7 @@
  * Uninstall Bandwidth Saver
  *
  * Removes plugin options, scheduled events and the file map table.
- * Images already copied to img.pro stay in the user's img.pro App; the
+ * Images already copied to img.pro stay in the user's img.pro project; the
  * settings page offers a button to delete them before uninstalling.
  *
  * @package ImgPro_CDN

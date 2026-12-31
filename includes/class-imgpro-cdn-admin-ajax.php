@@ -146,21 +146,21 @@ class ImgPro_CDN_Admin_Ajax {
         $code   = $error->get_error_code();
 
         if (401 === $status) {
-            return __('img.pro did not recognize this key. Check that you copied all of it and that it has not been revoked. A key also stops working when the person who created it is no longer the App\'s owner or an admin. Keys created on test.img.pro only work there.', 'bandwidth-saver');
+            return __('img.pro did not recognize this key. Check that you copied all of it and that it has not been revoked. A key also stops working when the person who created it is no longer the project\'s owner or an admin. Keys created on test.img.pro only work there.', 'bandwidth-saver');
         }
         if ('forbidden' === $code) {
             return 'read' === $step
-                ? __('This key cannot read the App\'s images. Create a key with Read and Write permission.', 'bandwidth-saver')
+                ? __('This key cannot read the project\'s images. Create a key with Read and Write permission.', 'bandwidth-saver')
                 : __('This key cannot upload images. Create a key with Read and Write permission.', 'bandwidth-saver');
         }
         if ('app_suspended' === $code) {
-            return __('This App is paused or unavailable on img.pro, and its API keys stop working while it is. Open the App on img.pro to see which, or use a key from another App.', 'bandwidth-saver');
+            return __('This project is paused or unavailable on img.pro, and its API keys stop working while it is. Open the project on img.pro to see which, or use a key from another project.', 'bandwidth-saver');
         }
         if ('app_blocked' === $code) {
-            return __('This App is unavailable right now. Write to support@img.pro.', 'bandwidth-saver');
+            return __('This img.pro project is unavailable right now. Write to support@img.pro.', 'bandwidth-saver');
         }
         if ('workspace_unavailable' === $code) {
-            return __('This App\'s images are being deleted on img.pro, so it takes no new ones. Use a key from another App.', 'bandwidth-saver');
+            return __('This project\'s images are being deleted on img.pro, so it takes no new ones. Use a key from another project.', 'bandwidth-saver');
         }
         if ('connection_error' === $code) {
             /* translators: %s: connection error message */
@@ -262,7 +262,7 @@ class ImgPro_CDN_Admin_Ajax {
     }
 
     /**
-     * Try again now: resume after a quota or App pause, or cut a back-off
+     * Try again now: resume after a quota or project pause, or cut a back-off
      * wait short
      *
      * @return void

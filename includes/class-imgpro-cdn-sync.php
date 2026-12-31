@@ -93,7 +93,7 @@ class ImgPro_CDN_Sync {
     const SIZES_RETRY = 15 * MINUTE_IN_SECONDS;
 
     /**
-     * What img.pro's sizes are for this App now (see sizes_state()): the App
+     * What img.pro's sizes are for this project now (see sizes_state()): the project
      * has no transformations, it has some left, or it used up the month's
      */
     const SIZES_NONE = 'none';
@@ -116,7 +116,7 @@ class ImgPro_CDN_Sync {
     const LEFTOVER_OPTION = 'imgpro_cdn_removal_leftover';
 
     /**
-     * Option holding how many queued deletions named copies in an App this
+     * Option holding how many queued deletions named copies in a project this
      * site no longer uses, which its key cannot delete
      *
      * @var string
@@ -469,7 +469,7 @@ class ImgPro_CDN_Sync {
      *                            Library, for a copy that waits on the
      *                            result. Deletions, the scan and the
      *                            matching still run first, so a file
-     *                            already in the App is not uploaded twice.
+     *                            already in the project is not uploaded twice.
      * @return array Summary: `more` when work remains, `wait` seconds to wait
      *               before the next run, `locked` when another run is active.
      */
@@ -531,13 +531,13 @@ class ImgPro_CDN_Sync {
             }
 
             // At a limit deletions still run, and they make room among the
-            // images the App keeps, so the App is checked after them
+            // images the project keeps, so the project is checked after them
             if (ImgPro_CDN_Settings::PAUSE_QUOTA === $this->settings->get('pause_reason')) {
                 $this->lift_quota_pause($api, $this->deleted > 0);
             }
 
             if (!$this->settings->can_sync()) {
-                // An App that takes no new images still gets the sizes of
+                // A project that takes no new images still gets the sizes of
                 // the photos it has: those are no new images
                 if (ImgPro_CDN_Settings::PAUSE_QUOTA === $this->settings->get('pause_reason') && !empty($state['adopt_done'])) {
                     return $this->pending_sizes_step($api, $deadline);
@@ -566,7 +566,7 @@ class ImgPro_CDN_Sync {
             }
 
             // Copies retired by the scan or the matching in this run go
-            // first, so their replacements do not count against the App's
+            // first, so their replacements do not count against the project's
             // image limit twice
             if (!$this->delete_step($api, $deadline)) {
                 return $this->stopped_result();
@@ -613,8 +613,8 @@ class ImgPro_CDN_Sync {
      * Whether a pause stops the worker altogether
      *
      * Every pause does but the quota pause: a rejected key, or a paused,
-     * blocked or deleted App, refuses deletions too. At a limit, deleting
-     * still works, and it makes room among the images the App keeps.
+     * blocked or deleted project, refuses deletions too. At a limit, deleting
+     * still works, and it makes room among the images the project keeps.
      *
      * @param string $pause PAUSE_* constant.
      * @return bool
@@ -624,11 +624,11 @@ class ImgPro_CDN_Sync {
     }
 
     /**
-     * Lift a quota pause once the App has room again
+     * Lift a quota pause once the project has room again
      *
-     * The App's owner may upgrade it on img.pro, deletions free room, or a
+     * The project's owner may upgrade it on img.pro, deletions free room, or a
      * new month starts. Checked at most every 15 minutes, and right after
-     * deletions; a resume that finds the App full again just pauses again,
+     * deletions; a resume that finds the project full again just pauses again,
      * since img.pro stores nothing it refuses.
      *
      * @param ImgPro_CDN_API $api   API client.
@@ -661,7 +661,7 @@ class ImgPro_CDN_Sync {
     /**
      * Whether img.pro takes new images, going by a usage response
      *
-     * A plan has two limits: the images an App keeps, and the new ones it
+     * A plan has two limits: the images a project keeps, and the new ones it
      * adds in a calendar month (UTC). This is the one rule for both; which
      * of them is reached decides only the words (see
      * ImgPro_CDN_Admin::pause_message()).
@@ -674,7 +674,7 @@ class ImgPro_CDN_Sync {
     }
 
     /**
-     * Whether the App keeps fewer images than its plan allows
+     * Whether the project keeps fewer images than its plan allows
      *
      * @since 2.0.3
      * @param array $usage Usage object.
@@ -687,7 +687,7 @@ class ImgPro_CDN_Sync {
     }
 
     /**
-     * Whether the App can add a new image this month
+     * Whether the project can add a new image this month
      *
      * img.pro's own answer, never worked out from the numbers beside it:
      * the Uploads add-on may be on with a spending limit and still take none, as
@@ -703,11 +703,11 @@ class ImgPro_CDN_Sync {
     }
 
     /**
-     * Whether img.pro makes sizes for the App, going by a usage response
+     * Whether img.pro makes sizes for the project, going by a usage response
      *
-     * A size img.pro makes counts as one transformation of the App's month.
+     * A size img.pro makes counts as one transformation of the project's month.
      * Whether it takes one more is img.pro's own answer, as for new images
-     * (see can_add_more()). An App that has none at all, on its plan or by an
+     * (see can_add_more()). A project that has none at all, on its plan or by an
      * add-on, gets its sizes uploaded; one that used up the month's waits
      * for the next, or for its team to raise its spending limit.
      *
@@ -729,7 +729,7 @@ class ImgPro_CDN_Sync {
     /**
      * Whether img.pro refused an image at a limit within the last minute
      *
-     * The settings page resumes copying when it loads and the App has room,
+     * The settings page resumes copying when it loads and the project has room,
      * and loads again when copying pauses. Should img.pro say there is room
      * and refuse the image all the same, it would do both without end; a
      * refusal this recent stands instead.
@@ -760,7 +760,7 @@ class ImgPro_CDN_Sync {
             return ['more' => true, 'wait' => $wait];
         }
 
-        // Paused (quota, key or App problems) needs the user, not a retry
+        // Paused (quota, key or project problems) needs the user, not a retry
         return ['more' => $this->settings->can_sync(), 'wait' => 60];
     }
 
@@ -814,7 +814,7 @@ class ImgPro_CDN_Sync {
     }
 
     /**
-     * Whether img.pro makes sizes for the App now, read once per run
+     * Whether img.pro makes sizes for the project now, read once per run
      *
      * @param ImgPro_CDN_API $api   API client.
      * @param bool           $again Ask again, after img.pro refused a size.
@@ -851,7 +851,7 @@ class ImgPro_CDN_Sync {
      * Whether this site's settings keep WordPress from src.img.pro
      *
      * See WP_HTTP_BLOCK_EXTERNAL. Waiting does not change that, so every
-     * size is uploaded, as for an App without transformations.
+     * size is uploaded, as for a project without transformations.
      *
      * @since 2.1.0
      * @return bool
@@ -887,7 +887,7 @@ class ImgPro_CDN_Sync {
     /**
      * Queue the sizes that wait, once img.pro may make them
      *
-     * A new month starts, or the App's team makes room on img.pro. Asked
+     * A new month starts, or the project's team makes room on img.pro. Asked
      * now and then, like a pause at a limit.
      *
      * @param ImgPro_CDN_API $api API client.
@@ -985,8 +985,8 @@ class ImgPro_CDN_Sync {
                 return true;
             }
 
-            // A deletion kept from a connection to another App names a copy
-            // in that App's storage. This key cannot delete it, and img.pro
+            // A deletion kept from a connection to another project names a copy
+            // in that project's storage. This key cannot delete it, and img.pro
             // would report it deleted anyway (a batch delete answers every
             // id), so it is let go and the admin is told once. While nothing
             // shows which storage this key uses, such rows wait.
@@ -1046,7 +1046,7 @@ class ImgPro_CDN_Sync {
     }
 
     /**
-     * App storage the current key's copies are in
+     * Project storage the current key's copies are in
      *
      * Learned from the first copy and kept in the state, so it is still
      * known after every copy is gone. run() asks for it even with nothing to
@@ -1069,7 +1069,7 @@ class ImgPro_CDN_Sync {
     /**
      * Check that copies are still on img.pro
      *
-     * The App's team can delete images on img.pro, and moderation can
+     * The project's team can delete images on img.pro, and moderation can
      * block one. Pages would keep loading such a copy, fail, and fall back
      * every time. So once an hour the copies confirmed longest ago are
      * looked up, 50 at a time: a copy that is gone is queued to be copied
@@ -1135,7 +1135,7 @@ class ImgPro_CDN_Sync {
                         continue;
                     }
                     if ('media_failed' === $code) {
-                        // The failed image is still in the App, though lists
+                        // The failed image is still in the project, though lists
                         // leave it out, so only this check can delete it.
                         // Queued first: if that fails, the rows keep the id
                         // and the next check asks again.
@@ -1333,7 +1333,7 @@ class ImgPro_CDN_Sync {
      * Match files already on img.pro to files not copied yet
      *
      * After reconnecting, or reinstalling the plugin, this site's earlier
-     * uploads are still in the App. Files not copied yet (idle or queued)
+     * uploads are still in the project. Files not copied yet (idle or queued)
      * whose earlier copy has the same content are marked synced instead of
      * being uploaded again, which costs nothing; extra or outdated copies
      * of a file are queued for deletion.
@@ -1764,7 +1764,7 @@ class ImgPro_CDN_Sync {
         // row is still queued, the next run's upload sends the same
         // key and gets this image back; when it was retired meanwhile
         // and the deletion could not be queued, the copy stays in the
-        // App unnamed. Either way, wait before uploading more.
+        // project unnamed. Either way, wait before uploading more.
         if (null === ImgPro_CDN_Files::mark_synced($row, $image['id'], $image['url'])) {
             $this->back_off_for_database();
             return false;
@@ -1930,7 +1930,7 @@ class ImgPro_CDN_Sync {
      * Handle a size img.pro did not make
      *
      * Apart from uploads: what img.pro says here is about this size, this
-     * photo or the App's transformations, and says nothing of new images.
+     * photo or the project's transformations, and says nothing of new images.
      *
      * @since 2.1.0
      * @param ImgPro_CDN_API $api   API client.
@@ -1959,7 +1959,7 @@ class ImgPro_CDN_Sync {
             return null;
         }
 
-        // The full size's copy does not load; the App says why
+        // The full size's copy does not load; the project says why
         if (404 === $status) {
             $image = $api->get_image($full->imgpro_id);
             $code  = is_wp_error($image) ? $image->get_error_code() : '';
@@ -1974,7 +1974,7 @@ class ImgPro_CDN_Sync {
                 return true;
             }
             if (!is_wp_error($image) && !empty($image['hidden'])) {
-                // Hidden in the App, maybe until somebody looks at it
+                // Hidden in the project, maybe until somebody looks at it
                 return $this->wait_for_sizes($row);
             }
             if ('media_failed' === $code) {
@@ -2027,7 +2027,7 @@ class ImgPro_CDN_Sync {
     /**
      * Make the queued sizes of photos already copied, uploading nothing
      *
-     * For an App at a limit on its images.
+     * For a project at a limit on its images.
      *
      * @since 2.1.0
      * @param ImgPro_CDN_API $api      API client.
@@ -2215,7 +2215,7 @@ class ImgPro_CDN_Sync {
             }
 
             if ('service' !== self::classify_error($probe)) {
-                // The check ran into a key, App or rate problem; handle that
+                // The check ran into a key, project or rate problem; handle that
                 $error = $probe;
             }
         }
@@ -2253,10 +2253,10 @@ class ImgPro_CDN_Sync {
      * What an API error means for the sync
      *
      * - auth:     the key was rejected or cannot upload (pause)
-     * - quota:    the App reached a limit of its plan (pause)
-     * - app:      the App is paused or blocked, which stops its keys (pause)
-     * - blocked:  the App is blocked (pause)
-     * - deleting: the App's storage is being deleted (pause)
+     * - quota:    the project reached a limit of its plan (pause)
+     * - app:      the project is paused or blocked, which stops its keys (pause)
+     * - blocked:  the project is blocked (pause)
+     * - deleting: the project's storage is being deleted (pause)
      * - throttle: img.pro asked to slow down (wait)
      * - source:   img.pro could not fetch an image from another website
      * - request:  img.pro rejected what was sent: the file, or an id in a batch
@@ -2539,7 +2539,7 @@ class ImgPro_CDN_Sync {
         }
         $this->disconnect(false);
         if (0 === (int) $leftover) {
-            // Nothing of this site is left in the App; label future uploads afresh
+            // Nothing of this site is left in the project; label future uploads afresh
             $this->settings->update(['site_label' => '']);
         }
     }
@@ -2547,12 +2547,12 @@ class ImgPro_CDN_Sync {
     /**
      * Prepare a fresh sync for a newly saved key
      *
-     * The key may belong to a different App, so the local map starts
-     * over; files already in the App are found again by the adopt step.
-     * Queued deletions are kept for a key to the same App. A key to
-     * another App cannot delete them (img.pro answers every id in a batch
+     * The key may belong to a different project, so the local map starts
+     * over; files already in the project are found again by the adopt step.
+     * Queued deletions are kept for a key to the same project. A key to
+     * another project cannot delete them (img.pro answers every id in a batch
      * delete as deleted), so delete_step() lets those go and tells the
-     * admin they stay in the old App.
+     * admin they stay in the old project.
      *
      * @return void
      */
@@ -2579,7 +2579,7 @@ class ImgPro_CDN_Sync {
      *
      * Attachments added or deleted meanwhile were not tracked, and the
      * database may have been restored from a backup, so files are matched
-     * against the App again before anything is uploaded.
+     * against the project again before anything is uploaded.
      *
      * @return void
      */
@@ -2606,7 +2606,7 @@ class ImgPro_CDN_Sync {
     /**
      * Stop syncing and forget the key and the local map
      *
-     * Images stay in the img.pro App.
+     * Images stay in the img.pro project.
      *
      * @param bool $keep_deletions Keep queued deletions for the next connection.
      * @return void
@@ -2630,7 +2630,7 @@ class ImgPro_CDN_Sync {
      * Serving stops at once; the worker deletes in batches and then
      * disconnects.
      *
-     * Asking to delete is a fresh attempt: a quota or App pause from
+     * Asking to delete is a fresh attempt: a quota or project pause from
      * earlier syncing is cleared, since it may no longer apply and would
      * otherwise hold the deletion until the user guesses to resume. A key
      * problem stays, as the key needs replacing first.
